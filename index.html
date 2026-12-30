@@ -1,0 +1,2933 @@
+<!DOCTYPE html>
+<html lang="en"><head><script data-bard-client-injected="true">(function(firebaseConfig, initialAuthToken, appId) {
+        window.__firebase_config = firebaseConfig;
+        window.__initial_auth_token = initialAuthToken;
+        window.__app_id = appId;
+            })("\n{\n  \"apiKey\": \"AIzaSyCqyCcs2R2e7AegGjvFAwG98wlamtbHvZY\",\n  \"authDomain\": \"bard-frontend.firebaseapp.com\",\n  \"projectId\": \"bard-frontend\",\n  \"storageBucket\": \"bard-frontend.firebasestorage.app\",\n  \"messagingSenderId\": \"175205271074\",\n  \"appId\": \"1:175205271074:web:2b7bd4d34d33bf38e6ec7b\"\n}\n","eyJhbGciOiJSUzI1NiIsImtpZCI6ImU1MzJlZTE3NDhmMzVlYzA5NDhjNzI4ODgzMWYwYjZmZTU3OThhZWIiLCJ0eXAiOiJKV1QifQ.eyJzdWIiOiJmaXJlYmFzZS1hZG1pbnNkay1mYnN2Y0BiYXJkLWZyb250ZW5kLmlhbS5nc2VydmljZWFjY291bnQuY29tIiwiYXVkIjoiaHR0cHM6Ly9pZGVudGl0eXRvb2xraXQuZ29vZ2xlYXBpcy5jb20vZ29vZ2xlLmlkZW50aXR5LmlkZW50aXR5dG9vbGtpdC52MS5JZGVudGl0eVRvb2xraXQiLCJ1aWQiOiIwMjE3MjMxMTM0MDE5MDU2NTQ4MiIsImlzcyI6ImZpcmViYXNlLWFkbWluc2RrLWZic3ZjQGJhcmQtZnJvbnRlbmQuaWFtLmdzZXJ2aWNlYWNjb3VudC5jb20iLCJjbGFpbXMiOnsiYXBwSWQiOiJjXzFlODRhZTBiYWZhOWM1ZGFfaW5kZXguaHRtbC02NDMifSwiZXhwIjoxNzk4NjUyNTQ1LCJpYXQiOjE3OTg2NDg5NDUsImFsZyI6IlJTMjU2In0.SgGupiXwEQ27uAc0H_pwDC5Fo0PmeQvlogO2759aPzc05KoX8rAo8vvjAE3ennWR94LRQgd0VRgRF9esD2P7ex-1Amsn7mc--wNu3h7V37EveppVOQjL5PigbLqICxX_P6nbL-X28c6dJ0Ucb8NSAsZcLM81AIxp5incF54tjpGxvcsOUIHqwWBPCUhVJyMly3z8SwilV7qsy4ZGPHx6S3TehSFX8m9fLmaJqqhf6NvaLLRdsp6AkmF35eEiXVr0nu2ovPI-Kq-TTLvG7JSsfO0qplRir8CO98NTa8N559nVxgRAu6nYJLLmvSQlh6I13yb5LL2zSL6LeBriqkIFPQ","c_1e84ae0bafa9c5da_index.html-643")</script><script data-bard-client-injected="true">
+  document.addEventListener('input', (event) => {
+    if (event.target && (event.target.isContentEditable || event.target.hasAttribute('contenteditable'))) {
+      const clonedDoc = document.cloneNode(true);
+      const injectedScripts = clonedDoc.querySelectorAll('[data-bard-client-injected="true"]');
+      injectedScripts.forEach(el => el.remove());
+      window.parent.postMessage({
+        type: 'inlineEdit',
+        html: '<!DOCTYPE html>\n' + clonedDoc.documentElement.outerHTML
+      }, '*');
+    }
+  });
+</script><script data-bard-client-injected="true">(function(){'use strict';window.addEventListener("message",a=>{a.data&&a.data.type==="SUPPLEMENTAL_DATA_UPDATE"&&window.dispatchEvent(new CustomEvent("supplementaldataupdate",{detail:a.data.data}))});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const SCROLL_KEYS = new Set([
+    'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+    ' ', 'Spacebar', 'PageUp', 'PageDown', 'Home', 'End',
+  ]);
+  const HORIZONTAL_KEYS = new Set(['ArrowLeft', 'ArrowRight']);
+
+  function isTextEntryTarget(target) {
+    if (!target) return false;
+    const tagName = target.tagName;
+    return tagName === 'INPUT' || tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' || target.isContentEditable === true;
+  }
+
+  // An element absorbs the key only if it both overflows on the axis being
+  // scrolled and is configured to scroll on that axis. The cheap dimension
+  // test runs first because getComputedStyle forces a style recalc, and this
+  // runs on every keypress. Each axis is read from its own longhand: the
+  // 'overflow' shorthand serializes as two values when the axes differ, which
+  // is the common 'overflow-x: hidden; overflow-y: auto' pane.
+  function canScroll(node, horizontal) {
+    const overflows = horizontal ? node.scrollWidth > node.clientWidth
+                                 : node.scrollHeight > node.clientHeight;
+    if (!overflows) return false;
+    const style = window.getComputedStyle(node);
+    const overflow = horizontal ? style.overflowX : style.overflowY;
+    return overflow === 'auto' || overflow === 'scroll';
+  }
+
+  // Walks up from the event target so nested scrollers keep their behavior.
+  // <body> is included because pages that pin the root height make it the
+  // scroll container.
+  function hasScrollableAncestor(target, horizontal) {
+    let node = target;
+    while (node && node !== document.documentElement) {
+      if (canScroll(node, horizontal)) return true;
+      node = node.parentElement;
+    }
+    return false;
+  }
+
+  function rootCanScroll(horizontal) {
+    const scroller = document.scrollingElement || document.documentElement;
+    if (!scroller) return false;
+    // Tolerate a pixel of rounding so subpixel layouts do not look scrollable.
+    return horizontal ? scroller.scrollWidth > window.innerWidth + 1
+                      : scroller.scrollHeight > window.innerHeight + 1;
+  }
+
+  window.addEventListener('keydown', function(event) {
+    if (!SCROLL_KEYS.has(event.key)) return;
+    if (event.defaultPrevented) return;
+    // Alt and Meta turn arrows into browser history navigation, and Ctrl is
+    // reserved for shortcuts, so none of them are scroll intent.
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+
+    const target = event.target;
+    if (isTextEntryTarget(target)) return;
+
+    // Anything that can still absorb the scroll gets to keep it.
+    const horizontal = HORIZONTAL_KEYS.has(event.key);
+    if (rootCanScroll(horizontal)) return;
+    if (hasScrollableAncestor(target, horizontal)) return;
+
+    event.preventDefault();
+  }, {capture: true, passive: false});
+})();</script><script data-bard-client-injected="true">(function() {
+  // Ensure this script is executed only once
+  if (window.firebaseAuthBridgeScriptLoaded) {
+    return;
+  }
+  window.firebaseAuthBridgeScriptLoaded = true;
+
+  let nextTokenPromiseId = 0;
+
+  // Stores { resolve, reject } for ongoing token requests
+  const pendingTokenPromises = {};
+
+  // Listen for messages from the Host Application
+  window.addEventListener('message', function(event) {
+
+    const messageData = event.data;
+
+  if (messageData && messageData.type === 'RESOLVE_NEW_FIREBASE_TOKEN') {
+      const { success, token, error, promiseId } = messageData ?? {};
+      if (pendingTokenPromises[promiseId]) {
+        if (success) {
+          pendingTokenPromises[promiseId].resolve(token);
+        } else {
+          pendingTokenPromises[promiseId].reject(new Error(error || 'Token refresh failed from host.'));
+        }
+        delete pendingTokenPromises[promiseId];
+      }
+    }
+  });
+
+  // Expose a function for the Generated App to request a new Firebase token
+  window.requestNewFirebaseToken = function() {
+    const currentPromiseId = nextTokenPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingTokenPromises[currentPromiseId] = { resolve, reject };
+    });
+    if (window.parent && window.parent !== window) {
+      window.parent.postMessage({
+        type: 'REQUEST_NEW_FIREBASE_TOKEN',
+        promiseId: currentPromiseId
+      }, '*');
+    } else {
+      pendingTokenPromises[currentPromiseId].reject(new Error('No parent window to request token from.'));
+      delete pendingTokenPromises[currentPromiseId];
+    }
+    return promise;
+  };
+})();</script><script data-bard-client-injected="true">
+let realOriginalGetUserMedia = null;
+if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+  realOriginalGetUserMedia = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+}
+
+(function() {
+  if (navigator.mediaDevices && navigator.mediaDevices.__proto__) {
+    try {
+      Object.defineProperty(navigator.mediaDevices.__proto__, 'getUserMedia', {
+        get: function() {
+          return undefined; // Or throw an error
+        },
+        configurable: false
+      });
+    } catch (error) {
+      console.error("Error defining prototype getter:", error);
+    }
+  }
+})();
+
+(function() {
+  const pendingMediaResolvers = {};
+  let nextMediaPromiseId = 0;
+
+  function requestMediaPermissions(constraints) {
+    const mediaPromiseId = nextMediaPromiseId++;
+    const promise = new Promise((resolve, reject) => {
+      pendingMediaResolvers[mediaPromiseId] = (granted) => {
+        delete pendingMediaResolvers[mediaPromiseId];
+        resolve(granted);
+      };
+    });
+
+    window.parent.postMessage({
+      type: 'requestMediaPermission',
+      constraints: constraints,
+      promiseId: mediaPromiseId,
+    }, '*');
+
+    return promise;
+  }
+
+  let originalGetUserMedia = realOriginalGetUserMedia;
+
+  function interceptGetUserMedia() {
+    if (navigator.mediaDevices) {
+      Object.defineProperty(navigator.mediaDevices, 'getUserMedia', {
+        value: function(constraints) {
+          return requestMediaPermissions(constraints).then((granted) => {
+            if (granted) {
+              if (originalGetUserMedia) {
+                return originalGetUserMedia(constraints);
+              } else {
+                throw new Error("Original getUserMedia not available.");
+              }
+            } else {
+              throw new DOMException('Permission denied', 'NotAllowedError');
+            }
+          });
+        },
+        writable: false,
+        configurable: false
+      });
+    }
+  }
+
+  interceptGetUserMedia();
+
+  const observer = new MutationObserver(function(mutationsList, observer) {
+    for (const mutation of mutationsList) {
+      if (mutation.type === 'reconfigured' && mutation.name === 'getUserMedia' && mutation.object === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'attributes' && mutation.attributeName === 'getUserMedia' && mutation.target === navigator.mediaDevices) {
+        interceptGetUserMedia();
+      } else if (mutation.type === 'childList' && mutation.addedNodes) {
+        mutation.addedNodes.forEach(node => {
+          if (node === navigator.mediaDevices) {
+            interceptGetUserMedia();
+          }
+        });
+      }
+    }
+  });
+
+  function interceptSpeechRecognition() {
+    if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+      return;
+    }
+
+    const OriginalSpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    const SpeechRecognitionWrapper = function(...args) {
+      const recognizer = new OriginalSpeechRecognition(...args);
+      const originalStart = recognizer.start.bind(recognizer);
+
+      recognizer.start = function() {
+        requestMediaPermissions({ audio: true }).then(granted => {
+          if (granted) {
+            originalStart();
+          } else {
+            const errorEvent = new SpeechRecognitionErrorEvent('error');
+            errorEvent.error = 'not-allowed'; // This is the standard error for permission denial.
+            recognizer.dispatchEvent(errorEvent);
+          }
+        });
+      };
+
+      return recognizer;
+    };
+
+    SpeechRecognitionWrapper.prototype = OriginalSpeechRecognition.prototype;
+    SpeechRecognitionWrapper.prototype.constructor = SpeechRecognitionWrapper;
+
+    if (window.SpeechRecognition) {
+      window.SpeechRecognition = SpeechRecognitionWrapper;
+    }
+    if (window.webkitSpeechRecognition) {
+      window.webkitSpeechRecognition = SpeechRecognitionWrapper;
+    }
+  }
+
+  interceptSpeechRecognition();
+
+  window.addEventListener('message', function(event) {
+    if (event.data) {
+      if (event.data.type === 'resolveMediaPermission') {
+        const { promiseId, granted } = event.data;
+        if (pendingMediaResolvers[promiseId]) {
+          pendingMediaResolvers[promiseId](granted);
+        }
+      }
+    }
+  });
+
+})();</script><script ws-interception-config="{&quot;parentOrigin&quot;:&quot;https://gemini.google.com&quot;,&quot;proxiedDomains&quot;:[]}" data-bard-client-injected="true">(function(){'use strict';var u=typeof Object.defineProperties=="function"?Object.defineProperty:function(b,d,e){if(b==Array.prototype||b==Object.prototype)return b;b[d]=e.value;return b};function v(b){b=["object"==typeof globalThis&&globalThis,b,"object"==typeof window&&window,"object"==typeof self&&self,"object"==typeof global&&global];for(var d=0;d<b.length;++d){var e=b[d];if(e&&e.Math==Math)return e}throw Error("Cannot find global object");}var w=v(this);
+function y(b,d){if(d)a:{var e=w;b=b.split(".");for(var h=0;h<b.length-1;h++){var k=b[h];if(!(k in e))break a;e=e[k]}b=b[b.length-1];h=e[b];d=d(h);d!=h&&d!=null&&u(e,b,{configurable:!0,writable:!0,value:d})}}function z(b){function d(h){return b.next(h)}function e(h){return b.throw(h)}return new Promise(function(h,k){function m(n){n.done?h(n.value):Promise.resolve(n.value).then(d,e).then(m,k)}m(b.next())})}y("globalThis",function(b){return b||w});/*
+
+ Copyright The Closure Library Authors.
+ SPDX-License-Identifier: Apache-2.0
+*/
+function A(b,d){function e(){}e.prototype=d.prototype;b.i=d.prototype;b.prototype=new e;b.prototype.constructor=b;b.h=function(h,k,m){for(var n=Array(arguments.length-2),p=2;p<arguments.length;p++)n[p-2]=arguments[p];return d.prototype[k].apply(h,n)}};function B(b,d,e="*"){function h(a){if(typeof a==="string")return F.encode(a).buffer;if(a instanceof ArrayBuffer)return a.slice(0);if(ArrayBuffer.isView(a))return a.buffer.slice(a.byteOffset,a.byteOffset+a.byteLength);throw Error("Invalid data type");}function k(a){a=h(a);var f={type:"send",data:new Uint8Array(a)},g;(g=r)==null||g.postMessage(f,[a])}function m(){if(!r)throw Error("Data port not captured yet.");r.onmessage=a=>{if(a.data.type==="message"){a=new MessageEvent("message",{data:G.decode(a.data.data)});
+let f;(f=c.onmessage)==null||f.call(c,a);c.dispatchEvent(a)}}}function n(){if(!t)throw Error("Control port not captured yet.");t.onmessage=a=>{switch(a.data.type){case "open":l=1;var f=new Event("open"),g;(g=c.onopen)==null||g.call(c,f);c.dispatchEvent(f);q.forEach(H=>{k(H)});q=[];break;case "close":g=a.data;l=3;g=new CloseEvent("close",{code:g.code,reason:g.reason,wasClean:g.wasClean});(f=c.onclose)==null||f.call(c,g);c.dispatchEvent(g);break;case "error":l=3;f=new Event("error");let x;(x=c.onerror)==
+null||x.call(c,f);c.dispatchEvent(f)}}}function p(a){return z(function*(){var f=new MessageChannel;t=f.port1;var g=new MessageChannel;r=g.port1;n();m();window.parent.postMessage({type:"websocket_open",portOrdering:["control","data"],url:b,protocols:a||[],connectionId:I},e,[f.port2,g.port2])}())}var c=Reflect.construct(EventTarget,[],new.target);c.CONNECTING=0;c.OPEN=1;c.CLOSING=2;c.CLOSED=3;c.url=b;c.binaryType="arraybuffer";c.protocol="";c.extensions="";var l=0,t=null,r=null,q=[],F=new TextEncoder,
+G=new TextDecoder;c.onopen=null;c.onmessage=null;c.onclose=null;c.onerror=null;Object.defineProperty(c,"readyState",{get:()=>l,enumerable:!0,configurable:!0});Object.defineProperty(c,"bufferedAmount",{get:()=>{var a=0;q.forEach(f=>{a+=typeof f==="string"?f.length:f.byteLength});return a},enumerable:!0,configurable:!0});var I=function(){var a;return((a=globalThis.crypto)==null?0:a.randomUUID)?globalThis.crypto.randomUUID():"xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,f=>{var g=Math.random()*
+16|0;return(f==="x"?g:g&3|8).toString(16)})}();c.send=a=>{if(l===1)a instanceof Blob?a.arrayBuffer().then(f=>{k(f)}):k(a);else if(l===0)if(typeof a==="string")q.push(a);else if(a instanceof ArrayBuffer||ArrayBuffer.isView(a))q.push(h(a));else throw Error("Sending Blob is not supported before the connection is open.");else console.debug("WebSocket send called in CLOSING or CLOSED state; ignored.")};c.close=(a=1E3,f="")=>{if(l!==2&&l!==3){l=2;a={type:"close",code:a,reason:f,wasClean:a===1E3};var g;
+(g=t)==null||g.postMessage(a)}};Promise.resolve().then(()=>p(d));return c}A(B,EventTarget);var C=document.currentScript,D=C==null?void 0:C.getAttribute("ws-interception-config");if(!D)throw Error("WebSocket Interceptor: Missing ws-interception-config attribute in the script tag.");var E=JSON.parse(D);if(!E.parentOrigin||typeof E.parentOrigin!=="string")throw Error("WebSocket Interceptor: Invalid parentOrigin in ws-interception-config");
+(function(b){var d=Object.getOwnPropertyDescriptor(window,"WebSocket");if(!d||d.writable||d.configurable)d=Object.assign(function(e,h){try{let k=(new URL(e)).hostname;if(b.proxiedDomains.some(m=>k===m||k.endsWith(`.${m}`)))return new B(e,h,b.parentOrigin)}catch(k){throw window.parent.postMessage({type:"websocket_blocked",url:e,reason:"blocked_invalid_url"},b.parentOrigin),new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");}window.parent.postMessage({type:"websocket_blocked",
+url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMException(`WebSocket connection to '${e}' is not allowed in Canvas.`,"SecurityError");},{CONNECTING:0,OPEN:1,CLOSING:2,CLOSED:3}),Object.defineProperty(window,"WebSocket",{value:d,writable:!1,configurable:!1})})({proxiedDomains:E.proxiedDomains||[],parentOrigin:E.parentOrigin});}).call(this);
+</script><script data-bard-client-injected="true">((function(modelInformation) {
+  const originalFetch = window.fetch;
+  // TODO: b/421908508 - Move these out of the script and match all generative AI model calls.
+  let googleLlmBaseApiUrls = [
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':streamGenerateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.textModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageEditModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.imageTransformModelName + ':generateContent',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predict',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.videoModelName + ':predictLongRunning',
+    'https://generativelanguage.googleapis.com/v1beta/models/' + modelInformation.ttsModelName + ':generateContent',
+  ];
+  modelInformation.deprecatedTextModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+    );
+  });
+  modelInformation.deprecatedImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predict',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':predictLongRunning',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedGenerateImageModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+  modelInformation.deprecatedImageTransformModelNames.forEach((modelName) => {
+    googleLlmBaseApiUrls.push(
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':generateContent',
+      'https://generativelanguage.googleapis.com/v1beta/models/' + modelName + ':streamGenerateContent',
+    );
+  });
+
+  const pendingFetchResolvers = {};
+  let nextPromiseId = 0;
+
+  function handleStringInput(input, optionsArgument) {
+    const actualUrl = input;
+    const fetchCallArgs = [actualUrl, optionsArgument];
+    const effectiveOptions = optionsArgument || {};
+    const bodyForApiKeyCheck = effectiveOptions.body;
+    const bodyForPostMessage = effectiveOptions.body;
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  function handleRequestInput(input, optionsArgument) {
+    const actualUrl = input.url;
+    const fetchCallArgs = [input, optionsArgument];
+    const effectiveOptions = { method: input.method, headers: new Headers(input.headers) };
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (optionsArgument) {
+      if (optionsArgument.method) effectiveOptions.method = optionsArgument.method;
+      if (optionsArgument.headers) effectiveOptions.headers = new Headers(optionsArgument.headers);
+      if ('body' in optionsArgument) {
+        bodyForApiKeyCheck = optionsArgument.body;
+        bodyForPostMessage = optionsArgument.body;
+      } else {
+        bodyForApiKeyCheck = undefined;
+        bodyForPostMessage = input.body;
+      }
+    } else {
+      bodyForApiKeyCheck = undefined;
+      bodyForPostMessage = input.body;
+    }
+    return { actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage };
+  }
+
+  window.fetch = function(input, optionsArgument) {
+    let actualUrl;
+    let fetchCallArgs;
+    let effectiveOptions = {};
+    let bodyForApiKeyCheck;
+    let bodyForPostMessage;
+
+    if (typeof input === 'string') {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleStringInput(input, optionsArgument));
+    } else if (input instanceof Request) {
+      ({actualUrl, fetchCallArgs, effectiveOptions, bodyForApiKeyCheck, bodyForPostMessage} = handleRequestInput(input, optionsArgument));
+    } else {
+      return originalFetch.apply(window, [input, optionsArgument]);
+    }
+
+    effectiveOptions.method = effectiveOptions.method || 'GET';
+    if (!effectiveOptions.headers) {
+      effectiveOptions.headers = new Headers();
+    }
+
+
+    if (typeof actualUrl === 'string' && googleLlmBaseApiUrls.some((url) => actualUrl.startsWith(url))) {
+      let apiKeyIsNull = true;
+
+      const regex = new RegExp("models/([^:]+)");
+      const modelNameMatch = actualUrl.match(regex);
+      const modelName = modelNameMatch ? modelNameMatch[1] : 'unspecified';
+
+
+      try {
+        const urlObject = new URL(actualUrl);  // Use URL object for robust parsing
+        const apiKeyParam = urlObject.searchParams.get('key');
+        if (apiKeyParam) {
+          apiKeyIsNull = false;
+        }
+      } catch (e) {
+        // Continue checks even if URL parsing fails
+      }
+
+      if (apiKeyIsNull && effectiveOptions.headers) {
+        const h = new Headers(effectiveOptions.headers);
+        const apiKeyHeaderValue = h.get('X-API-Key') || h.get('x-api-key');
+        if (apiKeyHeaderValue) {
+          apiKeyIsNull = false;
+          return originalFetch.apply(window, fetchCallArgs);
+        }
+      }
+
+      if (apiKeyIsNull && effectiveOptions.method && ['POST', 'PUT', 'PATCH'].includes(effectiveOptions.method.toUpperCase()) && typeof bodyForApiKeyCheck === 'string') {
+        try {
+          const bodyData = JSON.parse(bodyForApiKeyCheck);
+          if (bodyData && bodyData.apiKey) {
+            apiKeyIsNull = false;
+            return originalFetch.apply(window, fetchCallArgs);
+          }
+        } catch (e) {
+          // Ignore JSON parsing errors
+        }
+      }
+
+      if(apiKeyIsNull) {
+        const promiseId = nextPromiseId++;
+        const promise = new Promise((resolve) => {
+          pendingFetchResolvers[promiseId] = (resolvedResponse) => {
+            delete pendingFetchResolvers[promiseId];
+            resolve(resolvedResponse);
+          };
+        });
+
+        let serializedBodyForPostMessage;
+        if (typeof bodyForPostMessage === 'string' || bodyForPostMessage == null) {
+            serializedBodyForPostMessage = bodyForPostMessage;
+        } else if (bodyForPostMessage instanceof ReadableStream) {
+            serializedBodyForPostMessage = null;
+        } else {
+            try {
+                serializedBodyForPostMessage = JSON.stringify(bodyForPostMessage);
+            } catch (e) {
+                serializedBodyForPostMessage = null;
+            }
+        }
+
+        const messageOptions = {
+            method: effectiveOptions.method,
+            headers: Object.fromEntries(new Headers(effectiveOptions.headers).entries()),
+            body: serializedBodyForPostMessage
+        };
+
+        window.parent.postMessage({
+          type: 'requestFetch',
+          url: actualUrl,
+          modelName: modelName,
+          options: messageOptions,
+          promiseId: promiseId,
+        }, '*');
+
+        return promise;
+      }
+      return originalFetch.apply(window, fetchCallArgs);
+    }
+    return originalFetch.apply(window, fetchCallArgs);
+  };
+
+  window.addEventListener('message', function(event) {
+    if (event.data && event.data.type === 'resolveFetch') {
+      const { promiseId, response } = event.data;
+      if (pendingFetchResolvers[promiseId]) {
+        try {
+          const reconstructedResponse = new Response(response.body, {
+            status: response.status,
+            statusText: response.statusText,
+            headers: new Headers(response.headers),
+          });
+          pendingFetchResolvers[promiseId](reconstructedResponse);
+        } catch (error) {
+          pendingFetchResolvers[promiseId](new Response(null, { status: 500, statusText: "Interceptor Response Reconstruction Error" }));
+        }
+      }
+    }
+  });
+
+}))({"textModelName":"gemini-3.5-flash-lite","imageModelName":"imagen-4.0-generate-001","imageEditModelName":"gemini-3.1-flash-image","imageTransformModelName":"gemini-3-pro-image","videoModelName":"veo-2.0-generate-001","ttsModelName":"gemini-2.5-flash-preview-tts","deprecatedTextModelNames":["gemini-2.0-flash","gemini-2.5-flash","gemini-2.5-flash-preview-04-17","gemini-2.5-flash-preview-05-20","gemini-2.5-flash-preview-09-2025","gemini-3-flash-preview","gemini-3.8-flash"],"deprecatedImageModelNames":["imagen-3.0-generate-001","imagen-3.0-generate-002"],"deprecatedGenerateImageModelNames":["gemini-2.5-flash-image-preview","gemini-2.5-flash-image","gemini-3.1-flash-image-preview"],"deprecatedImageTransformModelNames":["gemini-3-pro-image-preview-11-2025"]})</script><script data-bard-client-injected="true">(function() {
+  const OVERLAY_SELECTOR =
+    'dialog[open], [role="dialog"], [role="alertdialog"], [role="menu"], [role="listbox"], [role="combobox"]';
+
+  function isVisibleOverlay(element) {
+    if (element.closest('[hidden], [aria-hidden="true"], [inert]')) {
+      return false;
+    }
+    if (window.getComputedStyle(element).visibility === 'hidden') {
+      return false;
+    }
+    for (let cur = element; cur; cur = cur.parentElement) {
+      if (window.getComputedStyle(cur).display === 'none') {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function hasOpenOverlay() {
+    const candidates = document.querySelectorAll(OVERLAY_SELECTOR);
+    for (let i = 0; i < candidates.length; i++) {
+      if (isVisibleOverlay(candidates[i])) {
+        return true;
+      }
+    }
+    try {
+      if (document.querySelector('[popover]:popover-open')) {
+        return true;
+      }
+    } catch (e) {
+      // Ignore engines that do not support :popover-open.
+    }
+    return false;
+  }
+
+  function isNonEmptySearchInput(target) {
+    return (
+      Boolean(target) &&
+      target.tagName === 'INPUT' &&
+      typeof target.type === 'string' &&
+      target.type.toLowerCase() === 'search' &&
+      typeof target.value === 'string' &&
+      target.value.length > 0
+    );
+  }
+
+  function shouldIgnoreEscape(event) {
+    return (
+      event.key !== 'Escape' ||
+      event.altKey ||
+      event.ctrlKey ||
+      event.metaKey ||
+      event.shiftKey ||
+      event.isComposing ||
+      event.repeat ||
+      event.keyCode === 229 ||
+      isNonEmptySearchInput(event.target)
+    );
+  }
+
+  let shouldIgnoreCaptureState = false;
+
+  window.addEventListener(
+    'keydown',
+    function(event) {
+      if (event.key === 'Escape') {
+        shouldIgnoreCaptureState =
+          hasOpenOverlay() || isNonEmptySearchInput(event.target);
+      }
+    },
+    {capture: true},
+  );
+
+  window.addEventListener('keydown', function(event) {
+    if (
+      shouldIgnoreEscape(event) ||
+      event.defaultPrevented ||
+      shouldIgnoreCaptureState
+    ) {
+      return;
+    }
+    const wasBlockedOnCapture = shouldIgnoreCaptureState;
+    queueMicrotask(function() {
+      if (event.defaultPrevented || wasBlockedOnCapture) {
+        return;
+      }
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({'type': 'escapeKey'}, '*');
+      }
+    });
+  });
+})();</script><script data-bard-client-injected="true">(function() {
+  function normalizeSlug(str) {
+    try {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^p{L}p{N}s_-]/gu, '')
+        .replace(/s+/g, '-');
+    } catch (e) {
+      return str
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9s_-]/g, '')
+        .replace(/s+/g, '-');
+    }
+  }
+
+  function findTargetElement(hash) {
+    if (!hash || hash === '#') {
+      return null;
+    }
+    const rawId = hash.startsWith('#') ? hash.slice(1) : hash;
+    let decodedId = rawId;
+    try {
+      decodedId = decodeURIComponent(rawId);
+    } catch (e) {
+      // Ignore URI malformed errors.
+    }
+
+    // 1. Direct ID match (raw and decoded).
+    let target = document.getElementById(rawId) || document.getElementById(decodedId);
+    if (target) {
+      return target;
+    }
+
+    // 2. Name attribute match (<a name="...">).
+    try {
+      if (typeof CSS !== 'undefined' && CSS.escape) {
+        target =
+          document.querySelector('[name="' + CSS.escape(rawId) + '"]') ||
+          document.querySelector('[name="' + CSS.escape(decodedId) + '"]');
+      } else {
+        const namedElements = document.getElementsByName(rawId);
+        if (namedElements && namedElements.length > 0) {
+          return namedElements[0];
+        }
+      }
+    } catch (e) {
+      // Ignore querySelector syntax errors.
+    }
+    if (target) {
+      return target;
+    }
+
+    // 3. Match heading text by slug (for Markdown TOCs where headings lack explicit IDs).
+    const targetSlug = normalizeSlug(decodedId);
+    if (targetSlug) {
+      for (const heading of document.querySelectorAll('h1, h2, h3, h4, h5, h6')) {
+        if (normalizeSlug(heading.textContent || '') === targetSlug) {
+          return heading;
+        }
+      }
+    }
+
+    return null;
+  }
+
+  document.addEventListener('click', function(event) {
+    const target = event.target;
+    const anchor = target && typeof target.closest === 'function' ? target.closest('a') : null;
+    if (!anchor) {
+      return;
+    }
+
+    const href = anchor.getAttribute('href');
+    if (
+      !href ||
+      href.trim().toLowerCase().startsWith('javascript:') ||
+      anchor.hasAttribute('download')
+    ) {
+      return;
+    }
+
+    // Check if the link is an in-page hash / anchor link.
+    if (href.startsWith('#')) {
+      event.preventDefault();
+      const targetElement = findTargetElement(href);
+      if (targetElement) {
+        targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+      }
+      return;
+    }
+
+    // Check if the URL has the same origin/pathname but with a hash.
+    try {
+      const url = new URL(anchor.href, window.location.href);
+      if (
+        url.hash &&
+        url.origin === window.location.origin &&
+        url.pathname === window.location.pathname
+      ) {
+        event.preventDefault();
+        const targetElement = findTargetElement(url.hash);
+        if (targetElement) {
+          targetElement.scrollIntoView({behavior: 'smooth', block: 'start'});
+        }
+        return;
+      }
+    } catch (e) {
+      // Fall through if URL parsing fails.
+    }
+
+    // For all external or full navigation links, prevent iframe-level navigation
+    // (which breaks in AGSA WebView or sandboxed iframes) and ensure they open
+    // safely in a new tab/window.
+    if (anchor.target !== '_blank') {
+      event.preventDefault();
+      window.open(anchor.href, '_blank', 'noopener,noreferrer');
+    }
+  }, {capture: true});
+})();</script><script data-bard-client-injected="true">(function(){'use strict';function a(){window.parent.postMessage({type:"interaction"},"*")}window.addEventListener("click",a,{capture:!0,passive:!0});window.addEventListener("touchstart",a,{capture:!0,passive:!0});window.addEventListener("keydown",a,{capture:!0,passive:!0});}).call(this);
+</script><script data-bard-client-injected="true">(function() {
+  const originalConsoleLog = console.log;
+  const originalConsoleError = console.error;
+
+    /**
+   * Normalizes an error event or a promise rejection reason into a structured error object.
+   * @param {*} errorEventOrReason The error object or reason.
+   * @return {object} Structured error data { message, name, stack }.
+   */
+  function getErrorObject(errorEventOrReason) {
+    if (errorEventOrReason instanceof Error) {
+      return {
+        message: errorEventOrReason.message,
+        name: errorEventOrReason.name,
+        stack: errorEventOrReason.stack,
+      };
+    }
+    // Fallback for non-Error objects.
+    try {
+      return {
+        message: JSON.stringify(errorEventOrReason),
+        name: 'UnknownErrorType',
+        stack: null,
+      };
+    } catch (e) {
+      return {
+        message: String(errorEventOrReason),
+        name: 'UnknownErrorTypeNonStringifiable',
+        stack: null,
+      };
+    }
+  }
+
+  /**
+   * Converts an array of arguments (from log/error) into a single string.
+   * Handles Error objects specially to include their message and stack.
+   * @param {Array<*>} args - Arguments passed to console methods.
+   * @return {string} A string representation of the arguments.
+   */
+  function stringifyArgs(args) {
+    return args
+      .map((arg) => {
+        if (arg instanceof Error) {
+          const {message, stack} = arg;
+          return `Error: ${message}${stack ? ('\nStack: ' + stack) : ''}`;
+        }
+        if (typeof arg === 'object' && arg !== null) {
+          try {
+            return JSON.stringify(arg);
+          } catch (error) {
+            return '[Circular Object]';
+          }
+        } else {
+          return String(arg);
+        }
+      })
+      .join(' ');
+  }
+
+  console.log = function(...args) {
+    const logString = stringifyArgs(args);
+    window.parent.postMessage({ type: 'log', message: logString }, '*');
+    originalConsoleLog.apply(console, args);
+  };
+
+  console.error = function(...args) {
+    let errorData;
+    if (args.length > 0 && args[0] instanceof Error) {
+      const err = args[0];
+      // If the first arg is an Error, capture its details.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        ...getErrorObject(err),
+        rawArgsString: stringifyArgs(args.slice(1)),
+        timestamp: new Date().toISOString(),
+      };
+    } else {
+      // If not an Error object, treat all args as a general error message.
+      errorData = {
+        type: 'error',
+        source: 'CONSOLE_ERROR',
+        message: stringifyArgs(args),
+        name: 'ConsoleLoggedError',
+        stack: null,
+        timestamp: new Date().toISOString(),
+      };
+    }
+    window.parent.postMessage(errorData, '*');
+    originalConsoleError.apply(console, args);
+  };
+
+  // Listen for global unhandled synchronous errors.
+  window.addEventListener('error', function(event) {
+    const errorDetails = event.error ? getErrorObject(event.error) : {
+      message: event.message,
+      name: 'GlobalError',
+      stack: null,
+      filename: event.filename,
+      lineno: event.lineno,
+      colno: event.colno,
+    };
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'global',
+      ...errorDetails,
+      message: errorDetails.message || event.message,
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+  // Listen for unhandled promise rejections (asynchronous errors).
+  window.addEventListener('unhandledrejection', function(event) {
+    const errorDetails = getErrorObject(event.reason);
+
+    window.parent.postMessage({
+      type: 'error',
+      source: 'unhandledrejection',
+      ...errorDetails,
+      message: errorDetails.message || 'Unhandled Promise Rejection',
+      timestamp: new Date().toISOString(),
+    }, '*');
+  });
+
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>ShiftPay TW · Multi-Workplace Salary Tracker</title>
+
+  <!-- Mobile PWA Meta Tags -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="ShiftPay TW">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="theme-color" content="#065f46">
+  <link id="dynamicAppIcon" rel="apple-touch-icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23059669%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23g)%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22320%22%20font-family%3D%22Inter%2Csans-serif%22%20font-size%3D%22250%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%24%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <link id="dynamicFavicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20512%20512%22%3E%3Cdefs%3E%3ClinearGradient%20id%3D%22g%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%25%22%20stop-color%3D%22%23059669%22%2F%3E%3Cstop%20offset%3D%22100%25%22%20stop-color%3D%22%230f172a%22%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D%22512%22%20height%3D%22512%22%20rx%3D%22112%22%20fill%3D%22url(%23g)%22%2F%3E%3Ctext%20x%3D%22256%22%20y%3D%22320%22%20font-family%3D%22Inter%2Csans-serif%22%20font-size%3D%22250%22%20font-weight%3D%22800%22%20fill%3D%22%23ffffff%22%20text-anchor%3D%22middle%22%3E%24%3C%2Ftext%3E%3C%2Fsvg%3E">
+  <link id="dynamicManifest" rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22ShiftPay%20TW%22%2C%22short_name%22%3A%22ShiftPay%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f4f6f5%22%2C%22theme_color%22%3A%22%23065f46%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%3Bcharset%3Dutf-8%2C%253Csvg%2520xmlns%253D%2522http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2522%2520viewBox%253D%25220%25200%2520512%2520512%2522%253E%253Cdefs%253E%253ClinearGradient%2520id%253D%2522g%2522%2520x1%253D%25220%2522%2520y1%253D%25220%2522%2520x2%253D%25221%2522%2520y2%253D%25221%2522%253E%253Cstop%2520offset%253D%25220%2525%2522%2520stop-color%253D%2522%2523059669%2522%252F%253E%253Cstop%2520offset%253D%2522100%2525%2522%2520stop-color%253D%2522%25230f172a%2522%252F%253E%253C%252FlinearGradient%253E%253C%252Fdefs%253E%253Crect%2520width%253D%2522512%2522%2520height%253D%2522512%2522%2520rx%253D%2522112%2522%2520fill%253D%2522url(%2523g)%2522%252F%253E%253Ctext%2520x%253D%2522256%2522%2520y%253D%2522320%2522%2520font-family%253D%2522Inter%252Csans-serif%2522%2520font-size%253D%2522250%2522%2520font-weight%253D%2522800%2522%2520fill%253D%2522%2523ffffff%2522%2520text-anchor%253D%2522middle%2522%253E%2524%253C%252Ftext%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22512x512%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%20maskable%22%7D%5D%7D">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+TC:wght@400;500;700&amp;display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f4f6f5;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(84px + var(--safe-bottom));
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .fade-in { animation: fadeIn 0.18s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.fixed{position:fixed}.sticky{position:sticky}.inset-0{inset:0px}.inset-x-0{left:0px;right:0px}.bottom-0{bottom:0px}.bottom-20{bottom:5rem}.left-1\/2{left:50%}.top-0{top:0px}.z-30{z-index:30}.z-40{z-index:40}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.col-span-3{grid-column:span 3 / span 3}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-0\.5{margin-top:0.125rem}.mt-1{margin-top:0.25rem}.mt-1\.5{margin-top:0.375rem}.block{display:block}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.h-16{height:4rem}.h-2{height:0.5rem}.h-2\.5{height:0.625rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-5{height:1.25rem}.h-9{height:2.25rem}.h-full{height:100%}.h-11{height:2.75rem}.max-h-\[90vh\]{max-height:90vh}.min-h-screen{min-height:100vh}.w-2{width:0.5rem}.w-20{width:5rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-5{width:1.25rem}.w-9{width:2.25rem}.w-full{width:100%}.w-11{width:2.75rem}.min-w-0{min-width:0px}.max-w-3xl{max-width:48rem}.max-w-md{max-width:28rem}.max-w-sm{max-width:24rem}.max-w-xs{max-width:20rem}.max-w-\[140px\]{max-width:140px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@keyframes pulse{50%{opacity:.5}}.animate-pulse{animation:pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite}.cursor-pointer{cursor:pointer}.list-decimal{list-style-type:decimal}.grid-cols-1{grid-template-columns:repeat(1, minmax(0, 1fr))}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.grid-cols-3{grid-template-columns:repeat(3, minmax(0, 1fr))}.grid-cols-4{grid-template-columns:repeat(4, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-end{justify-content:flex-end}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-2\.5{gap:0.625rem}.gap-3{gap:0.75rem}.gap-x-1\.5{column-gap:0.375rem}.space-y-0\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.125rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.125rem * var(--tw-space-y-reverse))}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-1\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.375rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.375rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.divide-y > :not([hidden]) ~ :not([hidden]){--tw-divide-y-reverse:0;border-top-width:calc(1px * calc(1 - var(--tw-divide-y-reverse)));border-bottom-width:calc(1px * var(--tw-divide-y-reverse))}.divide-slate-100 > :not([hidden]) ~ :not([hidden]){--tw-divide-opacity:1;border-color:rgb(241 245 249 / var(--tw-divide-opacity, 1))}.overflow-hidden{overflow:hidden}.overflow-x-auto{overflow-x:auto}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.border{border-width:1px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-amber-200\/80{border-color:rgb(253 230 138 / 0.8)}.border-emerald-200{--tw-border-opacity:1;border-color:rgb(167 243 208 / var(--tw-border-opacity, 1))}.border-slate-100{--tw-border-opacity:1;border-color:rgb(241 245 249 / var(--tw-border-opacity, 1))}.border-slate-200{--tw-border-opacity:1;border-color:rgb(226 232 240 / var(--tw-border-opacity, 1))}.border-slate-200\/70{border-color:rgb(226 232 240 / 0.7)}.border-slate-200\/80{border-color:rgb(226 232 240 / 0.8)}.border-slate-200\/90{border-color:rgb(226 232 240 / 0.9)}.border-white\/15{border-color:rgb(255 255 255 / 0.15)}.border-slate-900{--tw-border-opacity:1;border-color:rgb(15 23 42 / var(--tw-border-opacity, 1))}.bg-amber-100{--tw-bg-opacity:1;background-color:rgb(254 243 199 / var(--tw-bg-opacity, 1))}.bg-amber-400{--tw-bg-opacity:1;background-color:rgb(251 191 36 / var(--tw-bg-opacity, 1))}.bg-amber-50{--tw-bg-opacity:1;background-color:rgb(255 251 235 / var(--tw-bg-opacity, 1))}.bg-black\/25{background-color:rgb(0 0 0 / 0.25)}.bg-emerald-50{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.bg-emerald-600{--tw-bg-opacity:1;background-color:rgb(5 150 105 / var(--tw-bg-opacity, 1))}.bg-emerald-700{--tw-bg-opacity:1;background-color:rgb(4 120 87 / var(--tw-bg-opacity, 1))}.bg-purple-100{--tw-bg-opacity:1;background-color:rgb(243 232 255 / var(--tw-bg-opacity, 1))}.bg-rose-600{--tw-bg-opacity:1;background-color:rgb(225 29 72 / var(--tw-bg-opacity, 1))}.bg-slate-100{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.bg-slate-50{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.bg-slate-900{--tw-bg-opacity:1;background-color:rgb(15 23 42 / var(--tw-bg-opacity, 1))}.bg-slate-900\/50{background-color:rgb(15 23 42 / 0.5)}.bg-white{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/70{background-color:rgb(255 255 255 / 0.7)}.bg-white\/95{background-color:rgb(255 255 255 / 0.95)}.bg-emerald-500{--tw-bg-opacity:1;background-color:rgb(16 185 129 / var(--tw-bg-opacity, 1))}.bg-gradient-to-br{background-image:linear-gradient(to bottom right, var(--tw-gradient-stops))}.bg-gradient-to-r{background-image:linear-gradient(to right, var(--tw-gradient-stops))}.from-emerald-600{--tw-gradient-from:#059669 var(--tw-gradient-from-position);--tw-gradient-to:rgb(5 150 105 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-emerald-800{--tw-gradient-from:#065f46 var(--tw-gradient-from-position);--tw-gradient-to:rgb(6 95 70 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.from-indigo-600{--tw-gradient-from:#4f46e5 var(--tw-gradient-from-position);--tw-gradient-to:rgb(79 70 229 / 0) var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), var(--tw-gradient-to)}.via-emerald-900{--tw-gradient-to:rgb(6 78 59 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #064e3b var(--tw-gradient-via-position), var(--tw-gradient-to)}.via-purple-600{--tw-gradient-to:rgb(147 51 234 / 0)  var(--tw-gradient-to-position);--tw-gradient-stops:var(--tw-gradient-from), #9333ea var(--tw-gradient-via-position), var(--tw-gradient-to)}.to-fuchsia-600{--tw-gradient-to:#c026d3 var(--tw-gradient-to-position)}.to-slate-900{--tw-gradient-to:#0f172a var(--tw-gradient-to-position)}.to-teal-800{--tw-gradient-to:#115e59 var(--tw-gradient-to-position)}.p-1{padding:0.25rem}.p-1\.5{padding:0.375rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-3\.5{padding:0.875rem}.p-4{padding:1rem}.p-5{padding:1.25rem}.px-1{padding-left:0.25rem;padding-right:0.25rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.pb-1{padding-bottom:0.25rem}.pb-3{padding-bottom:0.75rem}.pl-4{padding-left:1rem}.pt-2{padding-top:0.5rem}.pt-3{padding-top:0.75rem}.pt-4{padding-top:1rem}.text-center{text-align:center}.text-right{text-align:right}.text-3xl{font-size:1.875rem;line-height:2.25rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xl{font-size:1.25rem;line-height:1.75rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-2xl{font-size:1.5rem;line-height:2rem}.font-bold{font-weight:700}.font-extrabold{font-weight:800}.font-medium{font-weight:500}.font-normal{font-weight:400}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.italic{font-style:italic}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.leading-tight{line-height:1.25}.tracking-tight{letter-spacing:-0.025em}.tracking-wider{letter-spacing:0.05em}.text-amber-800{--tw-text-opacity:1;color:rgb(146 64 14 / var(--tw-text-opacity, 1))}.text-amber-900{--tw-text-opacity:1;color:rgb(120 53 15 / var(--tw-text-opacity, 1))}.text-emerald-100\/90{color:rgb(209 250 229 / 0.9)}.text-emerald-200{--tw-text-opacity:1;color:rgb(167 243 208 / var(--tw-text-opacity, 1))}.text-emerald-200\/80{color:rgb(167 243 208 / 0.8)}.text-emerald-300{--tw-text-opacity:1;color:rgb(110 231 183 / var(--tw-text-opacity, 1))}.text-emerald-50{--tw-text-opacity:1;color:rgb(236 253 245 / var(--tw-text-opacity, 1))}.text-emerald-700{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.text-emerald-800{--tw-text-opacity:1;color:rgb(6 95 70 / var(--tw-text-opacity, 1))}.text-emerald-900{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.text-purple-800{--tw-text-opacity:1;color:rgb(107 33 168 / var(--tw-text-opacity, 1))}.text-slate-400{--tw-text-opacity:1;color:rgb(148 163 184 / var(--tw-text-opacity, 1))}.text-slate-500{--tw-text-opacity:1;color:rgb(100 116 139 / var(--tw-text-opacity, 1))}.text-slate-600{--tw-text-opacity:1;color:rgb(71 85 105 / var(--tw-text-opacity, 1))}.text-slate-700{--tw-text-opacity:1;color:rgb(51 65 85 / var(--tw-text-opacity, 1))}.text-slate-800{--tw-text-opacity:1;color:rgb(30 41 59 / var(--tw-text-opacity, 1))}.text-slate-900{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.text-white{--tw-text-opacity:1;color:rgb(255 255 255 / var(--tw-text-opacity, 1))}.accent-emerald-700{accent-color:#047857}.shadow-lg{--tw-shadow:0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 10px 15px -3px var(--tw-shadow-color), 0 4px 6px -4px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-xl{--tw-shadow:0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 20px 25px -5px var(--tw-shadow-color), 0 8px 10px -6px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-md{--tw-backdrop-blur:blur(12px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-colors{transition-property:color, background-color, border-color, fill, stroke, -webkit-text-decoration-color;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, -webkit-text-decoration-color;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-300{transition-duration:300ms}.selection\:bg-emerald-100 *::selection{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.selection\:text-emerald-900 *::selection{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.selection\:bg-emerald-100::selection{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.selection\:text-emerald-900::selection{--tw-text-opacity:1;color:rgb(6 78 59 / var(--tw-text-opacity, 1))}.hover\:border-emerald-500:hover{--tw-border-opacity:1;border-color:rgb(16 185 129 / var(--tw-border-opacity, 1))}.hover\:bg-emerald-100:hover{--tw-bg-opacity:1;background-color:rgb(209 250 229 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-800:hover{--tw-bg-opacity:1;background-color:rgb(6 95 70 / var(--tw-bg-opacity, 1))}.hover\:bg-purple-200:hover{--tw-bg-opacity:1;background-color:rgb(233 213 255 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-700:hover{--tw-bg-opacity:1;background-color:rgb(190 18 60 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100:hover{--tw-bg-opacity:1;background-color:rgb(241 245 249 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-100\/70:hover{background-color:rgb(241 245 249 / 0.7)}.hover\:bg-slate-200:hover{--tw-bg-opacity:1;background-color:rgb(226 232 240 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50:hover{--tw-bg-opacity:1;background-color:rgb(248 250 252 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-800:hover{--tw-bg-opacity:1;background-color:rgb(30 41 59 / var(--tw-bg-opacity, 1))}.hover\:bg-emerald-50:hover{--tw-bg-opacity:1;background-color:rgb(236 253 245 / var(--tw-bg-opacity, 1))}.hover\:bg-rose-50:hover{--tw-bg-opacity:1;background-color:rgb(255 241 242 / var(--tw-bg-opacity, 1))}.hover\:bg-slate-50\/80:hover{background-color:rgb(248 250 252 / 0.8)}.hover\:text-slate-900:hover{--tw-text-opacity:1;color:rgb(15 23 42 / var(--tw-text-opacity, 1))}.hover\:text-emerald-700:hover{--tw-text-opacity:1;color:rgb(4 120 87 / var(--tw-text-opacity, 1))}.hover\:text-rose-600:hover{--tw-text-opacity:1;color:rgb(225 29 72 / var(--tw-text-opacity, 1))}.focus\:outline-none:focus{outline:2px solid transparent;outline-offset:2px}.focus\:ring-2:focus{--tw-ring-offset-shadow:var(--tw-ring-inset) 0 0 0 var(--tw-ring-offset-width) var(--tw-ring-offset-color);--tw-ring-shadow:var(--tw-ring-inset) 0 0 0 calc(2px + var(--tw-ring-offset-width)) var(--tw-ring-color);box-shadow:var(--tw-ring-offset-shadow), var(--tw-ring-shadow), var(--tw-shadow, 0 0 #0000)}.focus\:ring-emerald-600:focus{--tw-ring-opacity:1;--tw-ring-color:rgb(5 150 105 / var(--tw-ring-opacity, 1))}.active\:scale-\[0\.99\]:active{--tw-scale-x:0.99;--tw-scale-y:0.99;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}@media (min-width: 640px){.sm\:grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.sm\:p-5{padding:1.25rem}.sm\:text-4xl{font-size:2.25rem;line-height:2.5rem}.sm\:text-base{font-size:1rem;line-height:1.5rem}}</style><script>window.__STANDALONE_SEED__ = {"workplaces":[{"id":"wp-chef-lemongrass","emoji":"🍜","name":"Chef Lemongrass (Breeze)","subtitle":"鮨舍復興外場PT","color":"#10b981","wage":220,"doubleMult":2,"cutoffDay":25,"payDay":5,"taxRate":6,"laborIns":0,"taxEnabled":true,"defaultMode":"exact"}],"shifts":[{"id":"sh-1798649017722","workplaceId":"wp-chef-lemongrass","date":"2026-12-29","entryType":"single","p1In":"17:30","p1Out":"21:30","p2In":"","p2Out":"","manualHours":0,"isDouble":false,"note":""},{"id":"sh-2026-11-28","blockHours":5.5,"note":"Election Day (2x)","manualHours":5.5,"exactHours":5.5,"workplaceId":"wp-chef-lemongrass","date":"2026-11-28","isDouble":true,"entryType":"manual"},{"id":"sh-2026-11-29","note":"","exactHours":5.5,"manualHours":5.5,"workplaceId":"wp-chef-lemongrass","entryType":"manual","isDouble":false,"blockHours":5.5,"date":"2026-11-29"},{"id":"sh-2026-12-01","entryType":"single","note":"","isDouble":false,"blockHours":3,"p1Out":"20:42","date":"2026-12-01","p1In":"17:25","workplaceId":"wp-chef-lemongrass"},{"id":"sh-2026-12-03","p1Out":"22:09","entryType":"single","workplaceId":"wp-chef-lemongrass","date":"2026-12-03","p1In":"17:28","blockHours":4.5,"isDouble":false,"note":""},{"id":"sh-2026-12-04","p1Out":"21:43","workplaceId":"wp-chef-lemongrass","blockHours":3.5,"isDouble":false,"date":"2026-12-04","p1In":"18:08","note":"","entryType":"single"},{"id":"sh-2026-12-10","isDouble":false,"date":"2026-12-10","p1In":"17:30","workplaceId":"wp-chef-lemongrass","note":"","p1Out":"22:09","blockHours":4.5,"entryType":"single"},{"id":"sh-2026-12-11","isDouble":false,"blockHours":2.5,"note":"","workplaceId":"wp-chef-lemongrass","p1Out":"21:12","date":"2026-12-11","p1In":"18:30","entryType":"single"},{"id":"sh-2026-12-12","isDouble":false,"note":"","p1Out":"15:05","entryType":"split","blockHours":7,"workplaceId":"wp-chef-lemongrass","p2Out":"21:15","date":"2026-12-12","p1In":"11:16","p2In":"17:09"},{"id":"sh-2026-12-15","entryType":"single","isDouble":false,"p1Out":"21:36","note":"","date":"2026-12-15","p1In":"17:27","workplaceId":"wp-chef-lemongrass","blockHours":4},{"id":"sh-2026-12-17","date":"2026-12-17","p1In":"17:15","p1Out":"21:34","blockHours":4,"workplaceId":"wp-chef-lemongrass","entryType":"single","note":"","isDouble":false},{"id":"sh-2026-12-19","workplaceId":"wp-chef-lemongrass","p2In":"17:17","date":"2026-12-19","p1In":"11:07","entryType":"split","p2Out":"21:49","isDouble":false,"p1Out":"14:59","note":"","blockHours":7.5},{"id":"sh-2026-12-22","blockHours":4,"date":"2026-12-22","p1In":"17:37","p1Out":"21:51","workplaceId":"wp-chef-lemongrass","isDouble":false,"note":"","entryType":"single"},{"id":"sh-2026-12-24","blockHours":4.5,"date":"2026-12-24","p1In":"17:12","isDouble":false,"workplaceId":"wp-chef-lemongrass","p1Out":"22:07","entryType":"single","note":""},{"id":"sh-2026-12-25","p2Out":"21:54","entryType":"split","note":"Constitution Day (2x)","isDouble":true,"blockHours":6.5,"p2In":"17:24","workplaceId":"wp-chef-lemongrass","date":"2026-12-25","p1In":"11:16","p1Out":"14:12"},{"id":"sh-2026-12-26","workplaceId":"wp-chef-lemongrass","p2Out":"21:41","blockHours":7,"note":"","entryType":"split","p1Out":"14:35","date":"2026-12-26","p1In":"11:11","isDouble":false,"p2In":"17:11"},{"id":"sh-2026-12-27","isDouble":false,"blockHours":5,"note":"","p1Out":"22:49","date":"2026-12-27","p1In":"17:13","entryType":"single","workplaceId":"wp-chef-lemongrass"},{"id":"sh-2026-12-28","date":"2026-12-28","p1In":"10:52","p2In":"17:10","p2Out":"21:42","blockHours":7,"workplaceId":"wp-chef-lemongrass","entryType":"split","p1Out":"14:09","isDouble":false,"note":""}]};</script></head>
+<body class="min-h-screen selection:bg-emerald-100 selection:text-emerald-900">
+
+  <!-- ======================================================================= -->
+  <!-- TOP APP BAR                                                             -->
+  <!-- ======================================================================= -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/80" style="padding-top: var(--safe-top);">
+    <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-600 to-teal-800 text-white flex items-center justify-center shadow-sm shrink-0 font-extrabold text-sm">
+          $
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-extrabold text-slate-900 leading-tight truncate">ShiftPay TW</h1>
+          <div class="flex items-center gap-1.5 text-[11px] text-slate-500">
+            <span id="syncDot" class="w-2 h-2 rounded-full shrink-0 bg-emerald-500"></span>
+            <span id="syncLabel" class="font-medium truncate">Cloud Synced</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="headerAddWpBtn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-colors">
+          <span>+ Job</span>
+        </button>
+        <button id="headerInstallBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-colors">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          <span>Install App</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ======================================================================= -->
+  <!-- MAIN CONTENT CONTAINER                                                  -->
+  <!-- ======================================================================= -->
+  <main class="max-w-3xl mx-auto px-4 pt-4 space-y-4">
+
+    <!-- ===================================================================== -->
+    <!-- TAB 1: DASHBOARD                                                      -->
+    <!-- ===================================================================== -->
+    <div id="tab-dashboard" class="space-y-4 fade-in hidden">
+
+      <!-- Workplace Filter Chips -->
+      <div id="wpFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" data-filter-wp="all" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all border bg-slate-900 text-white border-slate-900 shadow-xs">
+          All Workplaces
+        </button>
+      
+          <button type="button" data-filter-wp="wp-chef-lemongrass" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all border flex items-center gap-1.5 bg-white text-slate-700 border-slate-200 hover:bg-slate-50" style="">
+            <span>🍜</span>
+            <span>Chef Lemongrass (Breeze)</span>
+          </button>
+        </div>
+
+      <!-- Paycheck Cycle Navigator (2026 - 3000) -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <button id="prevCycleBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" aria-label="Previous Paycheck">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+          </button>
+
+          <button id="openDateJumpBtn" type="button" class="flex-1 py-1.5 px-3 rounded-xl hover:bg-slate-50 transition-colors text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <span id="cycleTitle" class="text-sm sm:text-base font-extrabold text-slate-900">Jan 2027 Paycheck</span>
+              <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"></path></svg>
+            </div>
+            <div id="cycleSubtitle" class="text-[11px] font-medium text-slate-500 tabular-nums mt-0.5">Combined paychecks paid in Jan 2027</div>
+          </button>
+
+          <button id="nextCycleBtn" type="button" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition-colors" aria-label="Next Paycheck">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+          </button>
+        </div>
+
+        <!-- Year 3000 Easter Egg Banner -->
+        <div id="year3000Badge" class="hidden bg-gradient-to-r from-indigo-600 via-purple-600 to-fuchsia-600 text-white text-xs font-extrabold px-3.5 py-2 rounded-xl text-center shadow-sm">
+          🚀 Year 3000 Time Traveler Mode! Still grinding shifts in the future!
+        </div>
+
+        <!-- Calc Mode Toggle -->
+        <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1">
+          <button id="modeBlocksBtn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-xs">
+            0.5h Timecard Blocks
+          </button>
+          <button id="modeExactBtn" type="button" class="py-1.5 px-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
+            Exact Punch Minutes
+          </button>
+        </div>
+      </section>
+
+      <!-- Hero Paycheck Card -->
+      <section class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 rounded-2xl shadow-md p-5 text-white space-y-4">
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <p id="heroLabel" class="text-xs font-semibold text-emerald-200">Estimated Net Pay</p>
+            <p id="heroNetPay" class="text-3xl sm:text-4xl font-extrabold tracking-tight tabular-nums mt-1">NT$16,234</p>
+          </div>
+          <div class="text-right">
+            <span id="heroBadge" class="inline-block px-2.5 py-1 rounded-full bg-white/15 text-emerald-50 text-[11px] font-bold">All Workplaces</span>
+            <p id="heroCalcLabel" class="text-[11px] text-emerald-200/80 mt-1">0.5h Block Mode</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/15">
+          <div>
+            <p class="text-[11px] text-emerald-200/80">Gross Pay</p>
+            <p id="heroGrossPay" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">NT$17,270</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-emerald-200/80">Total Hours</p>
+            <p id="heroHours" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">66.50 h</p>
+          </div>
+          <div>
+            <p class="text-[11px] text-emerald-200/80">Shifts</p>
+            <p id="heroShifts" class="text-sm sm:text-base font-bold tabular-nums mt-0.5">14</p>
+          </div>
+        </div>
+
+        <div class="bg-black/25 rounded-xl px-3 py-2 flex items-center justify-between text-[11px] text-emerald-100/90 tabular-nums">
+          <span id="heroDeductions">Tax: -NT$1,036 · Ins: -NT$0</span>
+          <span id="heroModeDiff" class="font-semibold text-emerald-300">Exact: +NT$1,254</span>
+        </div>
+      </section>
+
+      <!-- Per-Workplace Breakdown -->
+      <section id="wpBreakdownSection" class="space-y-2">
+        <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">By Workplace</h2>
+        <div id="wpBreakdownList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 flex items-center justify-between gap-2 shadow-2xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style="background-color:#10b98118;">🍜</div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">Chef Lemongrass (Breeze)</p>
+                <p class="text-[11px] text-slate-500 tabular-nums">14 shifts · 66.5h</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold text-slate-900 tabular-nums">NT$16,234</p>
+              <p class="text-[10px] text-slate-400 tabular-nums">Gross NT$17,270</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Shift List for Selected Cycle -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
+        <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-extrabold text-slate-900">Shifts in This Cycle</h2>
+            <p id="shiftListMeta" class="text-[11px] text-slate-500">14 shifts</p>
+          </div>
+          <button id="quickLogBtn" type="button" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-bold transition-colors">
+            + Log Shift
+          </button>
+        </div>
+        <div id="shiftListContainer" class="divide-y divide-slate-100">
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Sat</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Nov 28</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">5.5h manual</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">2x</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 5.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 5h 30m</span>
+                  <span>·</span><span class="italic text-slate-600 truncate max-w-[140px]">Election Day (2x)</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$2,420</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">5.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-11-28" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-11-28" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Sun</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Nov 29</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">5.5h manual</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 5.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 5h 30m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$1,210</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">5.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-11-29" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-11-29" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Tue</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 1</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:25–20:42</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 3.0h</span>
+                  <span>·</span>
+                  <span class="">Exact: 3h 17m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$660</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">3.0h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-01" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-01" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Thu</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 3</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:28–22:09</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 4.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 4h 41m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$990</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">4.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-03" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-03" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Fri</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 4</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">18:08–21:43</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 3.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 3h 35m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$770</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">3.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-04" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-04" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Thu</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 10</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:30–22:09</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 4.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 4h 39m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$990</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">4.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-10" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-10" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Fri</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 11</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">18:30–21:12</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 2.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 2h 42m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$550</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">2.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-11" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-11" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Sat</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 12</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">11:16–15:05 / 17:09–21:15</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 7.0h</span>
+                  <span>·</span>
+                  <span class="">Exact: 7h 55m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$1,540</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">7.0h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-12" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-12" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Tue</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 15</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:27–21:36</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 4.0h</span>
+                  <span>·</span>
+                  <span class="">Exact: 4h 09m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$880</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">4.0h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-15" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-15" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Thu</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 17</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:15–21:34</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 4.0h</span>
+                  <span>·</span>
+                  <span class="">Exact: 4h 19m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$880</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">4.0h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-17" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-17" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Sat</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 19</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">11:07–14:59 / 17:17–21:49</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 7.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 8h 24m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$1,650</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">7.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-19" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-19" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Tue</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 22</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:37–21:51</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 4.0h</span>
+                  <span>·</span>
+                  <span class="">Exact: 4h 14m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$880</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">4.0h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-22" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-22" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Thu</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 24</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">17:12–22:07</span>
+                  
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 4.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 4h 55m</span>
+                  
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$990</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">4.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-24" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-24" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">Fri</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">Dec 25</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  <span class="text-xs">🍜</span>
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">11:16–14:12 / 17:24–21:54</span>
+                  <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">2x</span>
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="font-bold text-emerald-700">0.5h: 6.5h</span>
+                  <span>·</span>
+                  <span class="">Exact: 7h 26m</span>
+                  <span>·</span><span class="italic text-slate-600 truncate max-w-[140px]">Constitution Day (2x)</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">NT$2,860</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">6.50h</div>
+              </div>
+              <button type="button" data-edit-shift="sh-2026-12-25" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="sh-2026-12-25" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 2: LOG / EDIT SHIFT                                               -->
+    <!-- ===================================================================== -->
+    <div id="tab-log" class="space-y-4 fade-in hidden">
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="logFormTitle" class="text-base font-extrabold text-slate-900">Log Daily Shift</h2>
+            <p class="text-xs text-slate-500">Supports dates up to Dec 31, 3000</p>
+          </div>
+          <button id="cancelEditShiftBtn" type="button" class="hidden px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+            Cancel Edit
+          </button>
+        </div>
+
+        <form id="shiftForm" class="space-y-4">
+          <input type="hidden" id="editShiftId" value="">
+
+          <!-- Workplace Selector -->
+          <div>
+            <label for="shiftWpSelect" class="block text-xs font-bold text-slate-700 mb-1">Workplace</label>
+            <select id="shiftWpSelect" required="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600"><option value="wp-chef-lemongrass">🍜 Chef Lemongrass (Breeze) (NT$220/hr)</option></select>
+          </div>
+
+          <!-- Date & Holiday Toggle -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="shiftDate" class="block text-xs font-bold text-slate-700 mb-1">Work Date (2026 – 3000)</label>
+              <input type="date" id="shiftDate" min="2026-01-01" max="3000-12-31" required="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-semibold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              <div id="holidayBanner" class="hidden mt-1.5">
+                <span id="holidayBannerText" class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800"></span>
+              </div>
+            </div>
+
+            <div class="flex flex-col justify-end">
+              <label class="flex items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-3.5 py-2.5 cursor-pointer hover:bg-slate-100/70">
+                <div>
+                  <span class="block text-sm font-bold text-slate-900">Holiday / Double Pay</span>
+                  <span id="doubleMultHint" class="block text-[11px] text-slate-500">2x hourly rate (NT$440/hr)</span>
+                </div>
+                <input type="checkbox" id="shiftDoubleToggle" class="w-5 h-5 rounded accent-emerald-700 cursor-pointer">
+              </label>
+            </div>
+          </div>
+
+          <!-- Entry Type Selector: Single / Split / Manual -->
+          <div class="bg-slate-100 p-1 rounded-xl grid grid-cols-3 gap-1">
+            <button type="button" data-entry-type="single" class="entry-type-btn py-2 rounded-lg text-xs font-bold transition-all bg-white text-emerald-800 shadow-xs">Single Shift</button>
+            <button type="button" data-entry-type="split" class="entry-type-btn py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">Split Shift</button>
+            <button type="button" data-entry-type="manual" class="entry-type-btn py-2 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">Manual Hours</button>
+          </div>
+
+          <!-- Punch 1 -->
+          <div id="punch1Section" class="p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span id="punch1Title" class="text-xs font-bold text-slate-700">Shift Time</span>
+              <span class="text-[11px] text-slate-400">Quick presets</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-p="1" data-in="11:30" data-out="14:00" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">11:30–14:00</button>
+              <button type="button" data-p="1" data-in="11:30" data-out="15:00" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">11:30–15:00</button>
+              <button type="button" data-p="1" data-in="17:30" data-out="21:30" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">17:30–21:30</button>
+              <button type="button" data-p="1" data-in="17:30" data-out="22:00" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">17:30–22:00</button>
+              <button type="button" data-p="1" data-in="18:00" data-out="21:00" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">18:00–21:00</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="p1In" class="block text-[11px] font-medium text-slate-500 mb-1">Clock In</label>
+                <input type="time" id="p1In" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label for="p1Out" class="block text-[11px] font-medium text-slate-500 mb-1">Clock Out</label>
+                <input type="time" id="p1Out" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+            </div>
+          </div>
+
+          <!-- Punch 2 (Split Shift) -->
+          <div id="punch2Section" class="hidden p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-700">Shift 2 (Dinner)</span>
+              <span class="text-[11px] text-slate-400">Quick presets</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" data-p="2" data-in="17:30" data-out="21:30" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">17:30–21:30</button>
+              <button type="button" data-p="2" data-in="17:30" data-out="22:00" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">17:30–22:00</button>
+              <button type="button" data-p="2" data-in="18:00" data-out="21:30" class="preset-btn px-2 py-1 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-[11px] font-semibold text-slate-700 tabular-nums">18:00–21:30</button>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="p2In" class="block text-[11px] font-medium text-slate-500 mb-1">Clock In</label>
+                <input type="time" id="p2In" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+              <div>
+                <label for="p2Out" class="block text-[11px] font-medium text-slate-500 mb-1">Clock Out</label>
+                <input type="time" id="p2Out" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Hours Input -->
+          <div id="manualHoursSection" class="hidden p-3.5 bg-slate-50 rounded-xl border border-slate-200/80 space-y-2">
+            <label for="manualHoursInput" class="block text-xs font-bold text-slate-700">Total Hours Worked</label>
+            <input type="number" id="manualHoursInput" step="0.25" min="0.25" max="24" placeholder="e.g. 5.5" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2.5 text-sm font-bold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+          </div>
+
+          <!-- Editable 0.5h Block Override & Note -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div id="blockOverrideWrap">
+              <label for="blockOverrideInput" class="block text-xs font-bold text-slate-700 mb-1">0.5h Block Override <span class="font-normal text-slate-400">(optional)</span></label>
+              <input type="number" id="blockOverrideInput" step="0.5" min="0" max="24" placeholder="Auto-calculated" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900 tabular-nums focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+            <div>
+              <label for="shiftNote" class="block text-xs font-bold text-slate-700 mb-1">Note <span class="font-normal text-slate-400">(optional)</span></label>
+              <input type="text" id="shiftNote" maxlength="60" placeholder="e.g. Covered closing" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-600">
+            </div>
+          </div>
+
+          <!-- Live Pay Preview Card -->
+          <div id="livePreviewCard" class="bg-emerald-50 border border-emerald-200 rounded-xl p-3.5 flex items-center justify-between gap-3">
+            <div class="text-xs text-emerald-900 space-y-0.5">
+              <p class="font-bold">Live Pay Preview</p>
+              <p id="livePreviewHours" class="text-[11px] text-emerald-700 tabular-nums">Enter times to calculate</p>
+            </div>
+            <div class="text-right">
+              <p id="livePreviewPay" class="text-lg font-extrabold text-emerald-900 tabular-nums">NT$0</p>
+              <p id="livePreviewCycle" class="text-[10px] font-semibold text-emerald-700"></p>
+            </div>
+          </div>
+
+          <button type="submit" id="saveShiftBtn" class="w-full bg-emerald-700 hover:bg-emerald-800 active:scale-[0.99] text-white font-bold py-3 px-4 rounded-xl shadow-sm transition-all text-sm">Save Shift</button>
+        </form>
+      </section>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 3: WORKPLACES                                                     -->
+    <!-- ===================================================================== -->
+    <div id="tab-workplaces" class="space-y-4 fade-in hidden">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Your Workplaces</h2>
+          <p class="text-xs text-slate-500">Add restaurants, cafes, or retail jobs with custom rules</p>
+        </div>
+        <button id="addWorkplaceBtn" type="button" class="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-colors">
+          + Add Workplace
+        </button>
+      </div>
+
+      <div id="workplacesList" class="space-y-3">
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background-color:#10b9811a;">🍜</div>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">Chef Lemongrass (Breeze)</h3>
+                <p class="text-xs text-slate-500">鮨舍復興外場PT</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-edit-wp="wp-chef-lemongrass" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Edit</button>
+              
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs tabular-nums">
+            <div><span class="block text-[10px] text-slate-400">Wage</span><strong>NT$220/hr</strong></div>
+            <div><span class="block text-[10px] text-slate-400">Cycle / Payday</span><strong>Cut 25 · Pay 5</strong></div>
+            <div><span class="block text-[10px] text-slate-400">Tax / Ins</span><strong>6% · NT$0</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TAB 4: TAX & APP (REFUND TRACKER + STANDALONE DOWNLOAD + BACKUP)      -->
+    <!-- ===================================================================== -->
+    <div id="tab-tax" class="space-y-4 fade-in">
+
+      <!-- Combined Tax Refund Tracker -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-extrabold text-slate-900">Taiwan Tax Refund Tracker</h2>
+            <p class="text-xs text-slate-500">Combined across all workplaces by Payday Year</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="taxPrevYearBtn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path></svg>
+            </button>
+            <input type="number" id="taxYearInput" min="2026" max="3000" value="2027" class="w-20 text-center bg-slate-50 border border-slate-200 rounded-lg py-1 text-sm font-extrabold text-slate-900 tabular-nums">
+            <button id="taxNextYearBtn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/70">
+            <p class="text-[11px] font-semibold text-slate-500">Total Gross (<span id="taxYearSpan1">2027</span>)</p>
+            <p id="taxTotalGross" class="text-xl font-extrabold text-slate-900 tabular-nums mt-1">NT$22,330</p>
+          </div>
+          <div class="bg-amber-50 rounded-xl p-3.5 border border-amber-200/80">
+            <p class="text-[11px] font-semibold text-amber-800">Refundable Tax Withheld</p>
+            <p id="taxTotalWithheld" class="text-xl font-extrabold text-amber-900 tabular-nums mt-1">NT$1,339</p>
+          </div>
+        </div>
+
+        <!-- Progress bar vs NT$464,000 Tax-Free Threshold -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-700">Annual Tax-Free Threshold</span>
+            <span id="taxThresholdPct" class="font-bold text-emerald-700 tabular-nums">4.8% of NT$464,000</span>
+          </div>
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="taxThresholdBar" class="h-full bg-emerald-600 rounded-full transition-all duration-300" style="width: 4.8125%;"></div>
+          </div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">
+            Income is counted by <strong>Payday Year</strong> (e.g., your Jan 5, 2027 paycheck counts toward 2027 tax). Stay 183+ days in Taiwan in <span id="taxYearSpan2">2027</span> to claim a 100% refund when filing in May <span id="taxNextYearSpan">2028</span>.
+          </p>
+        </div>
+      </section>
+
+      <!-- Phone Home Screen & Standalone App Section -->
+      <section class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 space-y-3.5">
+        <div>
+          <h2 class="text-base font-extrabold text-slate-900">Install on Phone &amp; Data Backup</h2>
+          <p class="text-xs text-slate-500">Pin ShiftPay TW to your home screen or export your data anytime</p>
+        </div>
+
+        <button id="openInstallGuideBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-colors flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
+          <span>Add to Phone Home Screen Guide</span>
+        </button>
+
+        <button id="downloadStandaloneBtn" type="button" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-xs transition-colors flex items-center justify-center gap-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+          <span>Download Standalone App (.html)</span>
+        </button>
+        <p class="text-[11px] text-slate-500">
+          Tip: Rename the downloaded file to <code class="bg-slate-100 px-1 rounded">index.html</code> inside a folder and drop it onto <strong>Netlify Drop</strong> or <strong>GitHub Pages</strong> to get a permanent personal URL! Your shifts automatically save on your device.
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+          <button id="backupJsonBtn" type="button" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors">
+            Export Backup (.json)
+          </button>
+          <label class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition-colors text-center cursor-pointer">
+            Restore Backup (.json)
+            <input type="file" id="restoreJsonInput" accept=".json" class="hidden">
+          </label>
+        </div>
+      </section>
+    </div>
+
+  </main>
+
+  <!-- ======================================================================= -->
+  <!-- BOTTOM NAVIGATION BAR (MOBILE-FIRST 4 TABS)                             -->
+  <!-- ======================================================================= -->
+  <nav class="fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200/90" style="padding-bottom: var(--safe-bottom);">
+    <div class="max-w-3xl mx-auto grid grid-cols-4 h-16">
+      <button type="button" data-tab="dashboard" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+        <span class="text-[10px]">Dashboard</span>
+      </button>
+      <button type="button" data-tab="log" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"></path></svg>
+        <span class="text-[10px]">+ Log Shift</span>
+      </button>
+      <button type="button" data-tab="workplaces" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-slate-500 font-medium">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+        <span class="text-[10px]">Workplaces</span>
+      </button>
+      <button type="button" data-tab="tax" class="nav-tab-btn flex flex-col items-center justify-center gap-1 text-emerald-700 font-bold">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z"></path></svg>
+        <span class="text-[10px]">Tax &amp; App</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ======================================================================= -->
+  <!-- MODALS                                                                  -->
+  <!-- ======================================================================= -->
+
+  <!-- Month / Year Jump Modal (2026 - 3000) -->
+  <div id="dateJumpModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-slate-900">Jump to Paycheck Month</h3>
+        <button id="closeDateJumpBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="jumpMonth" class="block text-xs font-bold text-slate-700 mb-1">Month</label>
+          <select id="jumpMonth" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900">
+            <option value="1">January</option><option value="2">February</option><option value="3">March</option>
+            <option value="4">April</option><option value="5">May</option><option value="6">June</option>
+            <option value="7">July</option><option value="8">August</option><option value="9">September</option>
+            <option value="10">October</option><option value="11">November</option><option value="12">December</option>
+          </select>
+        </div>
+        <div>
+          <label for="jumpYear" class="block text-xs font-bold text-slate-700 mb-1">Year (2026–3000)</label>
+          <input type="number" id="jumpYear" min="2026" max="3000" value="2027" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900 tabular-nums">
+        </div>
+      </div>
+      <div class="flex flex-wrap gap-1.5">
+        <button type="button" data-qyear="2027" data-qmonth="1" class="quick-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">Jan 2027</button>
+        <button type="button" data-qyear="2027" data-qmonth="2" class="quick-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">Feb 2027</button>
+        <button type="button" data-qyear="2030" data-qmonth="1" class="quick-jump-btn px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-100 text-xs font-bold text-slate-700">2030</button>
+        <button type="button" data-qyear="3000" data-qmonth="12" class="quick-jump-btn px-2.5 py-1 rounded-lg bg-purple-100 hover:bg-purple-200 text-xs font-bold text-purple-800">🚀 Year 3000</button>
+      </div>
+      <button id="applyDateJumpBtn" type="button" class="w-full py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm">
+        Jump to Paycheck
+      </button>
+    </div>
+  </div>
+
+  <!-- Add / Edit Workplace Modal -->
+  <div id="wpModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 id="wpModalTitle" class="text-base font-extrabold text-slate-900">Edit Workplace</h3>
+        <button id="closeWpModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+      <form id="wpForm" class="space-y-3.5">
+        <input type="hidden" id="editWpId" value="wp-chef-lemongrass">
+        <div class="grid grid-cols-4 gap-2.5">
+          <div>
+            <label for="wpEmoji" class="block text-xs font-bold text-slate-700 mb-1">Emoji</label>
+            <input type="text" id="wpEmoji" maxlength="4" value="🍽️" class="w-full text-center bg-slate-50 border border-slate-200 rounded-xl py-2 text-lg">
+          </div>
+          <div class="col-span-3">
+            <label for="wpName" class="block text-xs font-bold text-slate-700 mb-1">Workplace Name</label>
+            <input type="text" id="wpName" required="" placeholder="e.g. Starbucks Xinyi" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold text-slate-900">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2.5">
+          <div class="col-span-2">
+            <label for="wpSubtitle" class="block text-xs font-bold text-slate-700 mb-1">Subtitle / Role</label>
+            <input type="text" id="wpSubtitle" placeholder="e.g. Barista PT" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-900">
+          </div>
+          <div>
+            <label for="wpColor" class="block text-xs font-bold text-slate-700 mb-1">Color</label>
+            <input type="color" id="wpColor" value="#0284c7" class="w-full h-9 bg-slate-50 border border-slate-200 rounded-xl p-1 cursor-pointer">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="wpWage" class="block text-xs font-bold text-slate-700 mb-1">Hourly Wage (NT$)</label>
+            <input type="number" id="wpWage" min="1" step="1" value="220" required="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold tabular-nums">
+          </div>
+          <div>
+            <label for="wpDoubleMult" class="block text-xs font-bold text-slate-700 mb-1">Double-Pay Mult.</label>
+            <input type="number" id="wpDoubleMult" min="1" max="5" step="0.1" value="2.0" required="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold tabular-nums">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="wpCutoff" class="block text-xs font-bold text-slate-700 mb-1">Cutoff Day (1–31)</label>
+            <input type="number" id="wpCutoff" min="1" max="31" value="25" required="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold tabular-nums">
+          </div>
+          <div>
+            <label for="wpPayDay" class="block text-xs font-bold text-slate-700 mb-1">Payday (1–31)</label>
+            <input type="number" id="wpPayDay" min="1" max="31" value="5" required="" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold tabular-nums">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="wpTaxRate" class="block text-xs font-bold text-slate-700 mb-1">Tax Withholding (%)</label>
+            <input type="number" id="wpTaxRate" min="0" max="50" step="0.5" value="6" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold tabular-nums">
+          </div>
+          <div>
+            <label for="wpLaborIns" class="block text-xs font-bold text-slate-700 mb-1">Monthly Ins. (NT$)</label>
+            <input type="number" id="wpLaborIns" min="0" step="1" value="0" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-bold tabular-nums">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2.5 border border-slate-200">
+          <span class="text-xs font-bold text-slate-700">Enable Tax Withholding</span>
+          <input type="checkbox" id="wpTaxEnabled" checked="" class="w-5 h-5 accent-emerald-700 rounded cursor-pointer">
+        </div>
+
+        <div>
+          <label for="wpDefaultMode" class="block text-xs font-bold text-slate-700 mb-1">Default Calculation Mode</label>
+          <select id="wpDefaultMode" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm font-semibold text-slate-900">
+            <option value="blocks">0.5h Timecard Blocks</option>
+            <option value="exact">Exact Punch Minutes</option>
+          </select>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm">
+          Save Workplace
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add to Phone Home Screen Guide Modal -->
+  <div id="installModal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 space-y-4 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-base font-extrabold text-slate-900">Add to Phone Home Screen</h3>
+        <button id="closeInstallBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-700">
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <p class="font-extrabold text-slate-900 text-sm">🍎 iPhone (Safari · iOS 26)</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>Open your hosted app link in <strong>Safari</strong>.</li>
+            <li>Tap the <strong>⋯</strong> (More) button in the bottom bar, then tap <strong>Share</strong>.</li>
+            <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+            <li>Ensure <strong>Open as Web App</strong> is turned ON, then tap <strong>Add</strong>!</li>
+          </ol>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-1.5">
+          <p class="font-extrabold text-slate-900 text-sm">🤖 Android (Chrome)</p>
+          <ol class="list-decimal pl-4 space-y-1">
+            <li>Open your hosted app link in <strong>Chrome</strong>.</li>
+            <li>Tap the <strong>⋮</strong> menu in the top-right corner.</li>
+            <li>Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>) and confirm.</li>
+          </ol>
+        </div>
+
+        <div class="bg-emerald-50 rounded-xl p-3 border border-emerald-200 text-emerald-900">
+          <strong>Want a permanent personal URL?</strong> Go to the <strong>Tax &amp; App</strong> tab, tap <em>Download Standalone App (.html)</em>, rename it to <code class="bg-white/70 px-1 rounded">index.html</code> inside a folder, and drag the folder onto <strong>app.netlify.com/drop</strong>!
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No browser confirm()) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-xs w-full p-5 space-y-4 fade-in">
+      <h3 id="confirmTitle" class="text-base font-extrabold text-slate-900">Confirm</h3>
+      <p id="confirmMsg" class="text-xs text-slate-600"></p>
+      <div class="flex gap-2">
+        <button id="confirmCancelBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg hidden">Downloaded index.html!</div>
+
+  <!-- ======================================================================= -->
+  <!-- APPLICATION LOGIC, LOCAL PERSISTENCE & FIREBASE CLOUD SYNC              -->
+  <!-- ======================================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // =========================================================================
+    // 1. DYNAMIC PWA MANIFEST & SVG APP ICON INJECTION
+    // =========================================================================
+    (function injectPWA() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#059669"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#g)"/><text x="256" y="320" font-family="Inter,sans-serif" font-size="250" font-weight="800" fill="#ffffff" text-anchor="middle">$</text></svg>`;
+      const iconUri = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+      document.getElementById("dynamicAppIcon").href = iconUri;
+      document.getElementById("dynamicFavicon").href = iconUri;
+
+      const manifest = {
+        name: "ShiftPay TW",
+        short_name: "ShiftPay",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f4f6f5",
+        theme_color: "#065f46",
+        icons: [{ src: iconUri, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      document.getElementById("dynamicManifest").href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+    })();
+
+    // =========================================================================
+    // 2. SEED DATA: CHEF LEMONGRASS + 17 TIMECARD SHIFTS
+    // =========================================================================
+    const DEFAULT_WORKPLACE = {
+      id: "wp-chef-lemongrass",
+      name: "Chef Lemongrass (Breeze)",
+      subtitle: "鮨舍復興外場PT",
+      emoji: "🍜",
+      color: "#10b981",
+      wage: 220,
+      doubleMult: 2.0,
+      cutoffDay: 25,
+      payDay: 5,
+      taxRate: 6,
+      taxEnabled: true,
+      laborIns: 0,
+      defaultMode: "blocks"
+    };
+
+    const SEED_SHIFTS = [
+      { id: "sh-2026-11-28", workplaceId: "wp-chef-lemongrass", date: "2026-11-28", entryType: "manual", manualHours: 5.5, blockHours: 5.5, exactHours: 5.5, isDouble: true, note: "Election Day (2x)" },
+      { id: "sh-2026-11-29", workplaceId: "wp-chef-lemongrass", date: "2026-11-29", entryType: "manual", manualHours: 5.5, blockHours: 5.5, exactHours: 5.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-01", workplaceId: "wp-chef-lemongrass", date: "2026-12-01", entryType: "single", p1In: "17:25", p1Out: "20:42", blockHours: 3.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-03", workplaceId: "wp-chef-lemongrass", date: "2026-12-03", entryType: "single", p1In: "17:28", p1Out: "22:09", blockHours: 4.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-04", workplaceId: "wp-chef-lemongrass", date: "2026-12-04", entryType: "single", p1In: "18:08", p1Out: "21:43", blockHours: 3.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-10", workplaceId: "wp-chef-lemongrass", date: "2026-12-10", entryType: "single", p1In: "17:30", p1Out: "22:09", blockHours: 4.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-11", workplaceId: "wp-chef-lemongrass", date: "2026-12-11", entryType: "single", p1In: "18:30", p1Out: "21:12", blockHours: 2.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-12", workplaceId: "wp-chef-lemongrass", date: "2026-12-12", entryType: "split", p1In: "11:16", p1Out: "15:05", p2In: "17:09", p2Out: "21:15", blockHours: 7.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-15", workplaceId: "wp-chef-lemongrass", date: "2026-12-15", entryType: "single", p1In: "17:27", p1Out: "21:36", blockHours: 4.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-17", workplaceId: "wp-chef-lemongrass", date: "2026-12-17", entryType: "single", p1In: "17:15", p1Out: "21:34", blockHours: 4.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-19", workplaceId: "wp-chef-lemongrass", date: "2026-12-19", entryType: "split", p1In: "11:07", p1Out: "14:59", p2In: "17:17", p2Out: "21:49", blockHours: 7.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-22", workplaceId: "wp-chef-lemongrass", date: "2026-12-22", entryType: "single", p1In: "17:37", p1Out: "21:51", blockHours: 4.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-24", workplaceId: "wp-chef-lemongrass", date: "2026-12-24", entryType: "single", p1In: "17:12", p1Out: "22:07", blockHours: 4.5, isDouble: false, note: "" },
+      { id: "sh-2026-12-25", workplaceId: "wp-chef-lemongrass", date: "2026-12-25", entryType: "split", p1In: "11:16", p1Out: "14:12", p2In: "17:24", p2Out: "21:54", blockHours: 6.5, isDouble: true, note: "Constitution Day (2x)" },
+      { id: "sh-2026-12-26", workplaceId: "wp-chef-lemongrass", date: "2026-12-26", entryType: "split", p1In: "11:11", p1Out: "14:35", p2In: "17:11", p2Out: "21:41", blockHours: 7.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-27", workplaceId: "wp-chef-lemongrass", date: "2026-12-27", entryType: "single", p1In: "17:13", p1Out: "22:49", blockHours: 5.0, isDouble: false, note: "" },
+      { id: "sh-2026-12-28", workplaceId: "wp-chef-lemongrass", date: "2026-12-28", entryType: "split", p1In: "10:52", p1Out: "14:09", p2In: "17:10", p2Out: "21:42", blockHours: 7.0, isDouble: false, note: "" }
+    ];
+
+    // =========================================================================
+    // 3. TAIWAN HOLIDAYS ENGINE (2026 - 3000)
+    // =========================================================================
+    const FIXED_HOLIDAYS = {
+      "01-01": "New Year's Day",
+      "02-28": "Peace Memorial Day",
+      "04-04": "Children's Day",
+      "05-01": "Labor Day",
+      "09-28": "Teachers' Day",
+      "10-10": "National Day",
+      "10-25": "Retrocession Day",
+      "12-25": "Constitution Day"
+    };
+
+    const SPECIFIC_HOLIDAYS = {
+      "2026-11-28": "Election Day",
+      "2027-02-04": "Little New Year's Eve",
+      "2027-02-05": "Lunar New Year's Eve",
+      "2027-02-06": "Lunar New Year Day 1",
+      "2027-02-07": "Lunar New Year Day 2",
+      "2027-02-08": "Lunar New Year Day 3",
+      "2027-04-05": "Tomb Sweeping Day",
+      "2027-06-09": "Dragon Boat Festival",
+      "2027-09-15": "Mid-Autumn Festival",
+      "2028-01-25": "Lunar New Year's Eve",
+      "2028-01-26": "Lunar New Year Day 1",
+      "2028-01-27": "Lunar New Year Day 2",
+      "2028-01-28": "Lunar New Year Day 3",
+      "2028-01-29": "Lunar New Year Day 4",
+      "2028-04-04": "Tomb Sweeping Day",
+      "2028-05-28": "Dragon Boat Festival",
+      "2028-10-03": "Mid-Autumn Festival"
+    };
+
+    function getTaiwanHoliday(dateStr) {
+      if (!dateStr || dateStr.length < 10) return null;
+      if (SPECIFIC_HOLIDAYS[dateStr]) return SPECIFIC_HOLIDAYS[dateStr];
+      const mmdd = dateStr.slice(5, 10);
+      return FIXED_HOLIDAYS[mmdd] || null;
+    }
+
+    // =========================================================================
+    // 4. APPLICATION STATE & LOCAL STORAGE PERSISTENCE
+    // =========================================================================
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    const LOCAL_KEY = "shiftpay_tw_data_v1";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    const appId = typeof __app_id !== "undefined" ? __app_id : "shiftpay-tw-app";
+
+    let workplaces = [DEFAULT_WORKPLACE];
+    let shifts = [...SEED_SHIFTS];
+
+    let activeTab = "dashboard";
+    let selectedWpId = "all"; // 'all' or workplace.id
+    let selectedYear = 2027;  // Paycheck Year (2026 - 3000)
+    let selectedMonth = 1;    // Paycheck Month (1 - 12), defaults to Jan 2027
+    let calcMode = "blocks";  // 'blocks' | 'exact'
+    let entryType = "single"; // 'single' | 'split' | 'manual'
+    let pendingConfirmFn = null;
+
+    function saveLocal() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify({ workplaces, shifts }));
+      } catch (e) {
+        console.error("Local save failed:", e);
+      }
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (!raw) return false;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.workplaces) && parsed.workplaces.length > 0) {
+          workplaces = parsed.workplaces;
+        }
+        if (Array.isArray(parsed.shifts)) {
+          shifts = parsed.shifts;
+        }
+        return true;
+      } catch (e) {
+        console.error("Local load failed:", e);
+        return false;
+      }
+    }
+
+    // =========================================================================
+    // 5. DYNAMIC PAY CYCLE & CALCULATION ENGINE (2026 - 3000)
+    // =========================================================================
+    function getWorkplace(wpId) {
+      return workplaces.find(w => w.id === wpId) || workplaces[0] || DEFAULT_WORKPLACE;
+    }
+
+    function getPayCycleForShift(dateStr, wp) {
+      const [y, m, d] = dateStr.split("-").map(Number);
+      const cutoff = Number(wp.cutoffDay) || 25;
+      let payYear = y;
+      let payMonth;
+      if (cutoff >= 28) {
+        // End-of-month cycle: shifts in month M are paid in month M+1
+        payMonth = m + 1;
+      } else {
+        payMonth = d > cutoff ? m + 2 : m + 1;
+      }
+      while (payMonth > 12) {
+        payMonth -= 12;
+        payYear += 1;
+      }
+      return { year: payYear, month: payMonth, key: `${payYear}-${String(payMonth).padStart(2, "0")}` };
+    }
+
+    function getCycleRangeLabel(payYear, payMonth, wp) {
+      const cutoff = Number(wp.cutoffDay) || 25;
+      if (cutoff >= 28) {
+        const startDt = new Date(payYear, payMonth - 2, 1);
+        const endDt = new Date(payYear, payMonth - 1, 0);
+        return `${MONTHS[startDt.getMonth()]} 1 – ${MONTHS[endDt.getMonth()]} ${endDt.getDate()}, ${endDt.getFullYear()}`;
+      }
+      const endDt = new Date(payYear, payMonth - 2, cutoff);
+      const startDt = new Date(payYear, payMonth - 3, cutoff + 1);
+      return `${MONTHS[startDt.getMonth()]} ${startDt.getDate()}, ${startDt.getFullYear()} – ${MONTHS[endDt.getMonth()]} ${endDt.getDate()}, ${endDt.getFullYear()}`;
+    }
+
+    function parseMins(tStr) {
+      if (!tStr || !tStr.includes(":")) return null;
+      const [h, m] = tStr.split(":").map(Number);
+      return h * 60 + m;
+    }
+
+    function segMins(startStr, endStr) {
+      const s = parseMins(startStr);
+      const e = parseMins(endStr);
+      if (s === null || e === null) return 0;
+      let diff = e - s;
+      if (diff < 0) diff += 1440;
+      return diff;
+    }
+
+    function getShiftHours(shift) {
+      if (shift.entryType === "manual") {
+        const mh = Number(shift.manualHours) || Number(shift.blockHours) || 0;
+        return {
+          exactMins: Math.round(mh * 60),
+          exactHours: mh,
+          blockHours: Number(shift.blockHours) || mh
+        };
+      }
+      const m1 = segMins(shift.p1In, shift.p1Out);
+      const m2 = shift.entryType === "split" ? segMins(shift.p2In, shift.p2Out) : 0;
+      const exactMins = m1 + m2;
+      const autoBlocks = (Math.floor(m1 / 30) * 0.5) + (Math.floor(m2 / 30) * 0.5);
+      const blockHours = (shift.blockHours !== undefined && shift.blockHours !== null && shift.blockHours !== "")
+        ? Number(shift.blockHours)
+        : autoBlocks;
+      return { exactMins, exactHours: exactMins / 60, blockHours };
+    }
+
+    function formatNT(n) {
+      return `NT$${Math.round(n).toLocaleString("en-US")}`;
+    }
+
+    function formatMins(m) {
+      return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, "0")}m`;
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(window.__toastT);
+      window.__toastT = setTimeout(() => el.classList.add("hidden"), 2500);
+    }
+
+    function setSyncUI(state, text) {
+      const dot = document.getElementById("syncDot");
+      const lbl = document.getElementById("syncLabel");
+      dot.className = "w-2 h-2 rounded-full shrink-0 " + (
+        state === "synced" ? "bg-emerald-500" :
+        state === "saving" ? "bg-amber-400 animate-pulse" :
+        state === "local" ? "bg-emerald-500" : "bg-slate-400"
+      );
+      lbl.textContent = text;
+    }
+
+    // =========================================================================
+    // 6. FIREBASE CLOUD SYNC (STRICT RULES 1, 2, 3) + LOCAL STORAGE FALLBACK
+    // =========================================================================
+    async function initCloud() {
+      try {
+        const cfg = typeof __firebase_config !== "undefined" ? JSON.parse(__firebase_config) : null;
+        if (!cfg) {
+          setSyncUI("local", "Saved on Device");
+          renderAll();
+          return;
+        }
+        const app = initializeApp(cfg);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) throw new Error("No user");
+
+        const uid = currentUser.uid;
+        const wpCol = collection(db, "artifacts", appId, "users", uid, "workplaces");
+        const shCol = collection(db, "artifacts", appId, "users", uid, "shifts");
+
+        let seededWp = false;
+        let seededSh = false;
+
+        onSnapshot(wpCol, async (snap) => {
+          if (snap.empty && !seededWp) {
+            seededWp = true;
+            await setDoc(doc(db, "artifacts", appId, "users", uid, "workplaces", DEFAULT_WORKPLACE.id), DEFAULT_WORKPLACE);
+            return;
+          }
+          if (!snap.empty) {
+            workplaces = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            saveLocal();
+          }
+          setSyncUI("synced", "Cloud Synced");
+          renderAll();
+        }, (err) => {
+          console.error(err);
+          setSyncUI("local", "Saved on Device");
+        });
+
+        onSnapshot(shCol, async (snap) => {
+          if (snap.empty && !seededSh) {
+            seededSh = true;
+            for (const s of SEED_SHIFTS) {
+              await setDoc(doc(db, "artifacts", appId, "users", uid, "shifts", s.id), s);
+            }
+            return;
+          }
+          if (!snap.empty) {
+            shifts = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            saveLocal();
+          }
+          setSyncUI("synced", "Cloud Synced");
+          renderAll();
+        }, (err) => {
+          console.error(err);
+          setSyncUI("local", "Saved on Device");
+        });
+      } catch (err) {
+        console.error(err);
+        setSyncUI("local", "Saved on Device");
+        renderAll();
+      }
+    }
+
+    async function persistWorkplace(wp) {
+      const idx = workplaces.findIndex(w => w.id === wp.id);
+      if (idx >= 0) workplaces[idx] = wp;
+      else workplaces.push(wp);
+      saveLocal();
+      renderAll();
+      if (!currentUser || !db) return;
+      setSyncUI("saving", "Syncing...");
+      try {
+        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "workplaces", wp.id), wp);
+        setSyncUI("synced", "Cloud Synced");
+      } catch (e) { console.error(e); }
+    }
+
+    async function removeWorkplace(wpId) {
+      workplaces = workplaces.filter(w => w.id !== wpId);
+      if (selectedWpId === wpId) selectedWpId = "all";
+      saveLocal();
+      renderAll();
+      if (!currentUser || !db) return;
+      setSyncUI("saving", "Syncing...");
+      try {
+        await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "workplaces", wpId));
+        setSyncUI("synced", "Cloud Synced");
+      } catch (e) { console.error(e); }
+    }
+
+    async function persistShift(sh) {
+      const idx = shifts.findIndex(s => s.id === sh.id);
+      if (idx >= 0) shifts[idx] = sh;
+      else shifts.push(sh);
+      saveLocal();
+      renderAll();
+      if (!currentUser || !db) return;
+      setSyncUI("saving", "Syncing...");
+      try {
+        await setDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "shifts", sh.id), sh);
+        setSyncUI("synced", "Cloud Synced");
+      } catch (e) { console.error(e); }
+    }
+
+    async function removeShift(shId) {
+      shifts = shifts.filter(s => s.id !== shId);
+      saveLocal();
+      renderAll();
+      if (!currentUser || !db) return;
+      setSyncUI("saving", "Syncing...");
+      try {
+        await deleteDoc(doc(db, "artifacts", appId, "users", currentUser.uid, "shifts", shId));
+        setSyncUI("synced", "Cloud Synced");
+      } catch (e) { console.error(e); }
+    }
+
+    // =========================================================================
+    // 7. RENDERING ALL TABS
+    // =========================================================================
+    function renderAll() {
+      renderWorkplaceFilterBar();
+      renderDashboard();
+      renderWorkplaceSelect();
+      renderWorkplacesTab();
+      renderTaxTab();
+      updateLivePreview();
+    }
+
+    function renderWorkplaceFilterBar() {
+      const bar = document.getElementById("wpFilterBar");
+      const allActive = selectedWpId === "all";
+      let html = `
+        <button type="button" data-filter-wp="all" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all border ${allActive ? "bg-slate-900 text-white border-slate-900 shadow-xs" : "bg-white text-slate-600 border-slate-200 hover:bg-slate-50"}">
+          All Workplaces
+        </button>
+      `;
+      workplaces.forEach(wp => {
+        const active = selectedWpId === wp.id;
+        html += `
+          <button type="button" data-filter-wp="${wp.id}" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition-all border flex items-center gap-1.5 ${active ? "text-white shadow-xs" : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"}" style="${active ? `background-color:${wp.color};border-color:${wp.color};` : ""}">
+            <span>${escapeHtml(wp.emoji)}</span>
+            <span>${escapeHtml(wp.name)}</span>
+          </button>
+        `;
+      });
+      bar.innerHTML = html;
+    }
+
+    function renderDashboard() {
+      const targetKey = `${selectedYear}-${String(selectedMonth).padStart(2, "0")}`;
+      const isAll = selectedWpId === "all";
+      const activeWp = isAll ? null : getWorkplace(selectedWpId);
+
+      // Header Cycle Title
+      const payDayStr = activeWp ? ` ${activeWp.payDay},` : "";
+      document.getElementById("cycleTitle").textContent = `${MONTHS[selectedMonth - 1]}${payDayStr} ${selectedYear} Paycheck`;
+      document.getElementById("cycleSubtitle").textContent = activeWp
+        ? getCycleRangeLabel(selectedYear, selectedMonth, activeWp)
+        : `Combined paychecks paid in ${MONTHS[selectedMonth - 1]} ${selectedYear}`;
+
+      // Year 3000 Easter Egg
+      document.getElementById("year3000Badge").classList.toggle("hidden", selectedYear !== 3000);
+
+      // Filter shifts belonging to this paycheck cycle
+      const cycleShifts = shifts.filter(s => {
+        if (!isAll && s.workplaceId !== selectedWpId) return false;
+        const wp = getWorkplace(s.workplaceId);
+        return getPayCycleForShift(s.date, wp).key === targetKey;
+      }).sort((a, b) => a.date.localeCompare(b.date));
+
+      // Group by workplace to calculate tax & insurance accurately per workplace
+      const byWp = {};
+      cycleShifts.forEach(s => {
+        const wp = getWorkplace(s.workplaceId);
+        if (!byWp[wp.id]) byWp[wp.id] = { wp, shifts: [], hoursBlock: 0, hoursExact: 0, grossBlock: 0, grossExact: 0 };
+        const h = getShiftHours(s);
+        const mult = s.isDouble ? (Number(wp.doubleMult) || 2) : 1;
+        byWp[wp.id].shifts.push(s);
+        byWp[wp.id].hoursBlock += h.blockHours;
+        byWp[wp.id].hoursExact += h.exactHours;
+        byWp[wp.id].grossBlock += h.blockHours * wp.wage * mult;
+        byWp[wp.id].grossExact += h.exactHours * wp.wage * mult;
+      });
+
+      let totalGross = 0, totalGrossAlt = 0, totalTax = 0, totalIns = 0, totalHours = 0;
+      Object.values(byWp).forEach(g => {
+        const gross = calcMode === "blocks" ? g.grossBlock : g.grossExact;
+        const alt = calcMode === "blocks" ? g.grossExact : g.grossBlock;
+        const hrs = calcMode === "blocks" ? g.hoursBlock : g.hoursExact;
+        const tax = g.wp.taxEnabled ? Math.floor(gross * ((Number(g.wp.taxRate) || 0) / 100)) : 0;
+        const ins = g.shifts.length > 0 ? (Number(g.wp.laborIns) || 0) : 0;
+
+        g.gross = gross;
+        g.hours = hrs;
+        g.tax = tax;
+        g.ins = ins;
+        g.net = Math.max(0, gross - tax - ins);
+
+        totalGross += gross;
+        totalGrossAlt += alt;
+        totalTax += tax;
+        totalIns += ins;
+        totalHours += hrs;
+      });
+
+      const totalNet = Math.max(0, totalGross - totalTax - totalIns);
+      document.getElementById("heroNetPay").textContent = formatNT(totalNet);
+      document.getElementById("heroGrossPay").textContent = formatNT(totalGross);
+      document.getElementById("heroHours").textContent = `${totalHours.toFixed(totalHours % 1 === 0 ? 1 : 2)} h`;
+      document.getElementById("heroShifts").textContent = String(cycleShifts.length);
+      document.getElementById("heroBadge").textContent = isAll ? "All Workplaces" : `${activeWp.emoji} ${activeWp.name}`;
+      document.getElementById("heroCalcLabel").textContent = calcMode === "blocks" ? "0.5h Block Mode" : "Exact Minutes Mode";
+      document.getElementById("heroDeductions").textContent = `Tax: -${formatNT(totalTax)} · Ins: -${formatNT(totalIns)}`;
+
+      const diff = Math.round(totalGrossAlt - totalGross);
+      const diffEl = document.getElementById("heroModeDiff");
+      if (cycleShifts.length > 0 && diff !== 0) {
+        diffEl.textContent = calcMode === "blocks" ? `Exact: ${diff > 0 ? "+" : ""}${formatNT(diff)}` : `0.5h: ${diff > 0 ? "+" : ""}${formatNT(diff)}`;
+      } else {
+        diffEl.textContent = "";
+      }
+
+      // Per-Workplace Breakdown
+      const bdSec = document.getElementById("wpBreakdownSection");
+      const bdList = document.getElementById("wpBreakdownList");
+      const wpGroups = Object.values(byWp);
+      if (isAll && wpGroups.length > 0) {
+        bdSec.classList.remove("hidden");
+        bdList.innerHTML = wpGroups.map(g => `
+          <div class="bg-white rounded-xl border border-slate-200/80 p-3.5 flex items-center justify-between gap-2 shadow-2xs">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="w-9 h-9 rounded-xl flex items-center justify-center text-lg shrink-0" style="background-color:${g.wp.color}18;">${escapeHtml(g.wp.emoji)}</div>
+              <div class="min-w-0">
+                <p class="text-xs font-extrabold text-slate-900 truncate">${escapeHtml(g.wp.name)}</p>
+                <p class="text-[11px] text-slate-500 tabular-nums">${g.shifts.length} shifts · ${g.hours.toFixed(1)}h</p>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <p class="text-sm font-extrabold text-slate-900 tabular-nums">${formatNT(g.net)}</p>
+              <p class="text-[10px] text-slate-400 tabular-nums">Gross ${formatNT(g.gross)}</p>
+            </div>
+          </div>
+        `).join("");
+      } else {
+        bdSec.classList.add("hidden");
+      }
+
+      // Shift List
+      document.getElementById("shiftListMeta").textContent = `${cycleShifts.length} shift${cycleShifts.length === 1 ? "" : "s"}`;
+      const listEl = document.getElementById("shiftListContainer");
+      if (cycleShifts.length === 0) {
+        listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No shifts logged for this paycheck cycle yet. Tap <strong>+ Log Shift</strong> to add one!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = cycleShifts.map(s => {
+        const wp = getWorkplace(s.workplaceId);
+        const [y, m, d] = s.date.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const h = getShiftHours(s);
+        const effH = calcMode === "blocks" ? h.blockHours : h.exactHours;
+        const mult = s.isDouble ? (Number(wp.doubleMult) || 2) : 1;
+        const pay = effH * wp.wage * mult;
+
+        let timeText = s.entryType === "manual"
+          ? `${h.blockHours.toFixed(1)}h manual`
+          : `${s.p1In}–${s.p1Out}${s.entryType === "split" && s.p2In ? ` / ${s.p2In}–${s.p2Out}` : ""}`;
+
+        return `
+          <div class="p-3.5 hover:bg-slate-50/80 transition-colors flex items-center justify-between gap-3">
+            <div class="flex items-start gap-3 min-w-0">
+              <div class="w-11 text-center bg-slate-100 rounded-xl py-1.5 shrink-0">
+                <div class="text-[10px] font-bold text-slate-500">${DAYS[dt.getDay()]}</div>
+                <div class="text-xs font-extrabold text-slate-900 tabular-nums">${MONTHS[m - 1]} ${d}</div>
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center flex-wrap gap-1.5">
+                  ${isAll ? `<span class="text-xs">${escapeHtml(wp.emoji)}</span>` : ""}
+                  <span class="text-sm font-bold text-slate-900 tabular-nums">${timeText}</span>
+                  ${s.isDouble ? `<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800">${mult}x</span>` : ""}
+                </div>
+                <div class="text-[11px] text-slate-500 mt-0.5 tabular-nums flex flex-wrap gap-x-1.5">
+                  <span class="${calcMode === "blocks" ? "font-bold text-emerald-700" : ""}">0.5h: ${h.blockHours.toFixed(1)}h</span>
+                  <span>·</span>
+                  <span class="${calcMode === "exact" ? "font-bold text-emerald-700" : ""}">Exact: ${formatMins(h.exactMins)}</span>
+                  ${s.note ? `<span>·</span><span class="italic text-slate-600 truncate max-w-[140px]">${escapeHtml(s.note)}</span>` : ""}
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="text-right">
+                <div class="text-sm font-extrabold text-slate-900 tabular-nums">${formatNT(pay)}</div>
+                <div class="text-[10px] text-slate-400 tabular-nums">${effH.toFixed(effH % 1 === 0 ? 1 : 2)}h</div>
+              </div>
+              <button type="button" data-edit-shift="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-emerald-700 hover:bg-emerald-50" aria-label="Edit">✎</button>
+              <button type="button" data-del-shift="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50" aria-label="Delete">✕</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderWorkplaceSelect() {
+      const sel = document.getElementById("shiftWpSelect");
+      const prev = sel.value;
+      sel.innerHTML = workplaces.map(wp => `<option value="${wp.id}">${escapeHtml(wp.emoji)} ${escapeHtml(wp.name)} (NT$${wp.wage}/hr)</option>`).join("");
+      if (prev && workplaces.some(w => w.id === prev)) sel.value = prev;
+      else if (selectedWpId !== "all") sel.value = selectedWpId;
+    }
+
+    function renderWorkplacesTab() {
+      const list = document.getElementById("workplacesList");
+      list.innerHTML = workplaces.map(wp => `
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-center gap-3">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center text-2xl shrink-0" style="background-color:${wp.color}1a;">${escapeHtml(wp.emoji)}</div>
+              <div>
+                <h3 class="text-sm font-extrabold text-slate-900">${escapeHtml(wp.name)}</h3>
+                <p class="text-xs text-slate-500">${escapeHtml(wp.subtitle || "Part-Time Job")}</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1">
+              <button type="button" data-edit-wp="${wp.id}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">Edit</button>
+              ${workplaces.length > 1 ? `<button type="button" data-del-wp="${wp.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold">Del</button>` : ""}
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-100 text-xs tabular-nums">
+            <div><span class="block text-[10px] text-slate-400">Wage</span><strong>NT$${wp.wage}/hr</strong></div>
+            <div><span class="block text-[10px] text-slate-400">Cycle / Payday</span><strong>Cut ${wp.cutoffDay} · Pay ${wp.payDay}</strong></div>
+            <div><span class="block text-[10px] text-slate-400">Tax / Ins</span><strong>${wp.taxEnabled ? wp.taxRate + "%" : "0%"} · NT$${wp.laborIns || 0}</strong></div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderTaxTab() {
+      const yr = Math.min(3000, Math.max(2026, parseInt(document.getElementById("taxYearInput").value, 10) || 2027));
+      document.getElementById("taxYearSpan1").textContent = yr;
+      document.getElementById("taxYearSpan2").textContent = yr;
+      document.getElementById("taxNextYearSpan").textContent = yr + 1;
+
+      // Group by (workplace, cycleKey) where Payday Year === yr
+      const cycleMap = {};
+      shifts.forEach(s => {
+        const wp = getWorkplace(s.workplaceId);
+        const cyc = getPayCycleForShift(s.date, wp);
+        if (cyc.year !== yr) return;
+        const k = `${wp.id}__${cyc.key}`;
+        if (!cycleMap[k]) cycleMap[k] = { wp, gross: 0 };
+        const h = getShiftHours(s);
+        const hrs = calcMode === "blocks" ? h.blockHours : h.exactHours;
+        const mult = s.isDouble ? (Number(wp.doubleMult) || 2) : 1;
+        cycleMap[k].gross += hrs * wp.wage * mult;
+      });
+
+      let totalGross = 0, totalTax = 0;
+      Object.values(cycleMap).forEach(g => {
+        totalGross += g.gross;
+        if (g.wp.taxEnabled) totalTax += Math.floor(g.gross * ((Number(g.wp.taxRate) || 0) / 100));
+      });
+
+      document.getElementById("taxTotalGross").textContent = formatNT(totalGross);
+      document.getElementById("taxTotalWithheld").textContent = formatNT(totalTax);
+
+      const pct = Math.min(100, (totalGross / 464000) * 100);
+      document.getElementById("taxThresholdPct").textContent = `${pct.toFixed(1)}% of NT$464,000`;
+      document.getElementById("taxThresholdBar").style.width = `${pct}%`;
+    }
+
+    // =========================================================================
+    // 8. TAB SWITCHING & SHIFT FORM LOGIC
+    // =========================================================================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ["dashboard", "log", "workplaces", "tax"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+      });
+      document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+        const active = btn.getAttribute("data-tab") === tabName;
+        btn.className = "nav-tab-btn flex flex-col items-center justify-center gap-1 " + (active ? "text-emerald-700 font-bold" : "text-slate-500 font-medium");
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function setEntryType(type) {
+      entryType = type;
+      document.querySelectorAll(".entry-type-btn").forEach(btn => {
+        const active = btn.getAttribute("data-entry-type") === type;
+        btn.className = "entry-type-btn py-2 rounded-lg text-xs font-bold transition-all " + (active ? "bg-white text-emerald-800 shadow-xs" : "text-slate-600 hover:text-slate-900");
+      });
+      document.getElementById("punch1Section").classList.toggle("hidden", type === "manual");
+      document.getElementById("punch2Section").classList.toggle("hidden", type !== "split");
+      document.getElementById("manualHoursSection").classList.toggle("hidden", type !== "manual");
+      document.getElementById("blockOverrideWrap").classList.toggle("hidden", type === "manual");
+      document.getElementById("punch1Title").textContent = type === "split" ? "Shift 1 (Lunch)" : "Shift Time";
+      updateLivePreview();
+    }
+
+    function checkHolidayUI(dateStr, autoToggle = true) {
+      const hol = getTaiwanHoliday(dateStr);
+      const ban = document.getElementById("holidayBanner");
+      const txt = document.getElementById("holidayBannerText");
+      const tog = document.getElementById("shiftDoubleToggle");
+      if (hol) {
+        txt.textContent = `🇹🇼 Taiwan Holiday: ${hol}`;
+        ban.classList.remove("hidden");
+        if (autoToggle) tog.checked = true;
+      } else {
+        ban.classList.add("hidden");
+        if (autoToggle) tog.checked = false;
+      }
+      updateLivePreview();
+    }
+
+    function updateLivePreview() {
+      const wp = getWorkplace(document.getElementById("shiftWpSelect").value);
+      document.getElementById("doubleMultHint").textContent = `${wp.doubleMult}x hourly rate (NT$${Math.round(wp.wage * wp.doubleMult)}/hr)`;
+
+      const dateStr = document.getElementById("shiftDate").value;
+      const isDouble = document.getElementById("shiftDoubleToggle").checked;
+      const overrideVal = document.getElementById("blockOverrideInput").value;
+
+      const tempShift = {
+        entryType,
+        p1In: document.getElementById("p1In").value,
+        p1Out: document.getElementById("p1Out").value,
+        p2In: document.getElementById("p2In").value,
+        p2Out: document.getElementById("p2Out").value,
+        manualHours: parseFloat(document.getElementById("manualHoursInput").value) || 0,
+        blockHours: overrideVal !== "" ? parseFloat(overrideVal) : undefined
+      };
+
+      const h = getShiftHours(tempShift);
+      if (h.exactMins <= 0 && h.blockHours <= 0) {
+        document.getElementById("livePreviewHours").textContent = "Enter times to calculate";
+        document.getElementById("livePreviewPay").textContent = "NT$0";
+        document.getElementById("livePreviewCycle").textContent = "";
+        return;
+      }
+
+      const effH = calcMode === "blocks" ? h.blockHours : h.exactHours;
+      const mult = isDouble ? (Number(wp.doubleMult) || 2) : 1;
+      const pay = effH * wp.wage * mult;
+      document.getElementById("livePreviewHours").textContent = `0.5h: ${h.blockHours.toFixed(1)}h · Exact: ${formatMins(h.exactMins)}`;
+      document.getElementById("livePreviewPay").textContent = formatNT(pay);
+      if (dateStr) {
+        const cyc = getPayCycleForShift(dateStr, wp);
+        document.getElementById("livePreviewCycle").textContent = `→ ${MONTHS[cyc.month - 1]} ${wp.payDay}, ${cyc.year} Paycheck`;
+      }
+    }
+
+    function resetShiftForm() {
+      document.getElementById("shiftForm").reset();
+      document.getElementById("editShiftId").value = "";
+      document.getElementById("logFormTitle").textContent = "Log Daily Shift";
+      document.getElementById("saveShiftBtn").textContent = "Save Shift";
+      document.getElementById("cancelEditShiftBtn").classList.add("hidden");
+      const now = new Date();
+      const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      document.getElementById("shiftDate").value = today;
+      setEntryType("single");
+      checkHolidayUI(today, true);
+    }
+
+    // =========================================================================
+    // 9. DOWNLOAD STANDALONE APP (.HTML) & JSON BACKUP/RESTORE
+    // =========================================================================
+    function downloadStandaloneHtml() {
+      const clone = document.documentElement.cloneNode(true);
+      const dataScript = document.createElement("script");
+      dataScript.textContent = `window.__STANDALONE_SEED__ = ${JSON.stringify({ workplaces, shifts })};`;
+      clone.querySelector("head").appendChild(dataScript);
+      const htmlStr = "<!DOCTYPE html>\n" + clone.outerHTML;
+      const blob = new Blob([htmlStr], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Downloaded index.html!");
+    }
+
+    function exportBackupJson() {
+      const payload = JSON.stringify({ version: 1, exportedAt: new Date().toISOString(), workplaces, shifts }, null, 2);
+      const blob = new Blob([payload], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `shiftpay-tw-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported!");
+    }
+
+    // =========================================================================
+    // 10. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll(".nav-tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
+    });
+
+    document.getElementById("quickLogBtn").addEventListener("click", () => {
+      resetShiftForm();
+      switchTab("log");
+    });
+
+    document.getElementById("wpFilterBar").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter-wp]");
+      if (!btn) return;
+      selectedWpId = btn.getAttribute("data-filter-wp");
+      if (selectedWpId !== "all") {
+        const wp = getWorkplace(selectedWpId);
+        calcMode = wp.defaultMode || "blocks";
+        updateCalcModeBtns();
+      }
+      renderAll();
+    });
+
+    function updateCalcModeBtns() {
+      document.getElementById("modeBlocksBtn").className = "py-1.5 px-2 rounded-lg text-xs font-bold transition-all " + (calcMode === "blocks" ? "bg-white text-emerald-800 shadow-xs" : "text-slate-600 hover:text-slate-900");
+      document.getElementById("modeExactBtn").className = "py-1.5 px-2 rounded-lg text-xs font-bold transition-all " + (calcMode === "exact" ? "bg-white text-emerald-800 shadow-xs" : "text-slate-600 hover:text-slate-900");
+    }
+
+    document.getElementById("modeBlocksBtn").addEventListener("click", () => { calcMode = "blocks"; updateCalcModeBtns(); renderAll(); });
+    document.getElementById("modeExactBtn").addEventListener("click", () => { calcMode = "exact"; updateCalcModeBtns(); renderAll(); });
+
+    // Cycle Navigation (2026 - 3000)
+    document.getElementById("prevCycleBtn").addEventListener("click", () => {
+      if (selectedYear === 2026 && selectedMonth === 1) return;
+      selectedMonth -= 1;
+      if (selectedMonth < 1) { selectedMonth = 12; selectedYear -= 1; }
+      renderAll();
+    });
+    document.getElementById("nextCycleBtn").addEventListener("click", () => {
+      if (selectedYear === 3000 && selectedMonth === 12) return;
+      selectedMonth += 1;
+      if (selectedMonth > 12) { selectedMonth = 1; selectedYear += 1; }
+      renderAll();
+    });
+
+    // Date Jump Modal
+    document.getElementById("openDateJumpBtn").addEventListener("click", () => {
+      document.getElementById("jumpMonth").value = selectedMonth;
+      document.getElementById("jumpYear").value = selectedYear;
+      document.getElementById("dateJumpModal").classList.remove("hidden");
+    });
+    document.getElementById("closeDateJumpBtn").addEventListener("click", () => document.getElementById("dateJumpModal").classList.add("hidden"));
+    document.querySelectorAll(".quick-jump-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("jumpYear").value = btn.getAttribute("data-qyear");
+        document.getElementById("jumpMonth").value = btn.getAttribute("data-qmonth");
+      });
+    });
+    document.getElementById("applyDateJumpBtn").addEventListener("click", () => {
+      selectedYear = Math.min(3000, Math.max(2026, parseInt(document.getElementById("jumpYear").value, 10) || 2027));
+      selectedMonth = Math.min(12, Math.max(1, parseInt(document.getElementById("jumpMonth").value, 10) || 1));
+      document.getElementById("dateJumpModal").classList.add("hidden");
+      renderAll();
+    });
+
+    // Shift Form Listeners
+    document.querySelectorAll(".entry-type-btn").forEach(btn => {
+      btn.addEventListener("click", () => setEntryType(btn.getAttribute("data-entry-type")));
+    });
+    document.querySelectorAll(".preset-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const p = btn.getAttribute("data-p");
+        document.getElementById(`p${p}In`).value = btn.getAttribute("data-in");
+        document.getElementById(`p${p}Out`).value = btn.getAttribute("data-out");
+        updateLivePreview();
+      });
+    });
+    ["shiftWpSelect", "shiftDoubleToggle", "p1In", "p1Out", "p2In", "p2Out", "manualHoursInput", "blockOverrideInput"].forEach(id => {
+      document.getElementById(id).addEventListener("input", updateLivePreview);
+      document.getElementById(id).addEventListener("change", updateLivePreview);
+    });
+    document.getElementById("shiftDate").addEventListener("change", (e) => checkHolidayUI(e.target.value, true));
+    document.getElementById("cancelEditShiftBtn").addEventListener("click", () => { resetShiftForm(); switchTab("dashboard"); });
+
+    document.getElementById("shiftForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const wpId = document.getElementById("shiftWpSelect").value;
+      const date = document.getElementById("shiftDate").value;
+      const overrideVal = document.getElementById("blockOverrideInput").value;
+      const shiftObj = {
+        id: document.getElementById("editShiftId").value || `sh-${Date.now()}`,
+        workplaceId: wpId,
+        date,
+        entryType,
+        p1In: document.getElementById("p1In").value || "",
+        p1Out: document.getElementById("p1Out").value || "",
+        p2In: entryType === "split" ? (document.getElementById("p2In").value || "") : "",
+        p2Out: entryType === "split" ? (document.getElementById("p2Out").value || "") : "",
+        manualHours: entryType === "manual" ? (parseFloat(document.getElementById("manualHoursInput").value) || 0) : 0,
+        blockHours: overrideVal !== "" ? parseFloat(overrideVal) : (entryType === "manual" ? (parseFloat(document.getElementById("manualHoursInput").value) || 0) : undefined),
+        isDouble: document.getElementById("shiftDoubleToggle").checked,
+        note: document.getElementById("shiftNote").value.trim()
+      };
+      if (shiftObj.blockHours === undefined) delete shiftObj.blockHours;
+
+      const cyc = getPayCycleForShift(date, getWorkplace(wpId));
+      selectedYear = cyc.year;
+      selectedMonth = cyc.month;
+      await persistShift(shiftObj);
+      showToast("Shift saved!");
+      resetShiftForm();
+      switchTab("dashboard");
+    });
+
+    // Edit / Delete Shift from List
+    document.getElementById("shiftListContainer").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-shift]");
+      if (editBtn) {
+        const s = shifts.find(x => x.id === editBtn.getAttribute("data-edit-shift"));
+        if (!s) return;
+        document.getElementById("editShiftId").value = s.id;
+        document.getElementById("logFormTitle").textContent = "Edit Shift";
+        document.getElementById("saveShiftBtn").textContent = "Update Shift";
+        document.getElementById("cancelEditShiftBtn").classList.remove("hidden");
+        document.getElementById("shiftWpSelect").value = s.workplaceId;
+        document.getElementById("shiftDate").value = s.date;
+        checkHolidayUI(s.date, false);
+        document.getElementById("shiftDoubleToggle").checked = !!s.isDouble;
+        setEntryType(s.entryType || "single");
+        document.getElementById("p1In").value = s.p1In || "";
+        document.getElementById("p1Out").value = s.p1Out || "";
+        document.getElementById("p2In").value = s.p2In || "";
+        document.getElementById("p2Out").value = s.p2Out || "";
+        document.getElementById("manualHoursInput").value = s.manualHours || "";
+        document.getElementById("blockOverrideInput").value = s.blockHours !== undefined ? s.blockHours : "";
+        document.getElementById("shiftNote").value = s.note || "";
+        updateLivePreview();
+        switchTab("log");
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-shift]");
+      if (delBtn) {
+        const id = delBtn.getAttribute("data-del-shift");
+        document.getElementById("confirmTitle").textContent = "Delete Shift?";
+        document.getElementById("confirmMsg").textContent = "This shift will be permanently removed.";
+        pendingConfirmFn = () => { removeShift(id); showToast("Shift deleted"); };
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+    });
+
+    // Workplace Modal Open / Edit / Delete
+    function openWpModal(wp = null) {
+      document.getElementById("wpModalTitle").textContent = wp ? "Edit Workplace" : "Add Workplace";
+      document.getElementById("editWpId").value = wp ? wp.id : "";
+      document.getElementById("wpEmoji").value = wp ? wp.emoji : "🍽️";
+      document.getElementById("wpName").value = wp ? wp.name : "";
+      document.getElementById("wpSubtitle").value = wp ? (wp.subtitle || "") : "";
+      document.getElementById("wpColor").value = wp ? wp.color : "#0284c7";
+      document.getElementById("wpWage").value = wp ? wp.wage : 220;
+      document.getElementById("wpDoubleMult").value = wp ? wp.doubleMult : 2.0;
+      document.getElementById("wpCutoff").value = wp ? wp.cutoffDay : 25;
+      document.getElementById("wpPayDay").value = wp ? wp.payDay : 5;
+      document.getElementById("wpTaxRate").value = wp ? wp.taxRate : 6;
+      document.getElementById("wpLaborIns").value = wp ? (wp.laborIns || 0) : 0;
+      document.getElementById("wpTaxEnabled").checked = wp ? !!wp.taxEnabled : true;
+      document.getElementById("wpDefaultMode").value = wp ? (wp.defaultMode || "blocks") : "blocks";
+      document.getElementById("wpModal").classList.remove("hidden");
+    }
+
+    document.getElementById("addWorkplaceBtn").addEventListener("click", () => openWpModal(null));
+    document.getElementById("headerAddWpBtn").addEventListener("click", () => openWpModal(null));
+    document.getElementById("closeWpModalBtn").addEventListener("click", () => document.getElementById("wpModal").classList.add("hidden"));
+
+    document.getElementById("wpForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const wp = {
+        id: document.getElementById("editWpId").value || `wp-${Date.now()}`,
+        emoji: document.getElementById("wpEmoji").value.trim() || "💼",
+        name: document.getElementById("wpName").value.trim(),
+        subtitle: document.getElementById("wpSubtitle").value.trim(),
+        color: document.getElementById("wpColor").value,
+        wage: parseFloat(document.getElementById("wpWage").value) || 220,
+        doubleMult: parseFloat(document.getElementById("wpDoubleMult").value) || 2.0,
+        cutoffDay: Math.min(31, Math.max(1, parseInt(document.getElementById("wpCutoff").value, 10) || 25)),
+        payDay: Math.min(31, Math.max(1, parseInt(document.getElementById("wpPayDay").value, 10) || 5)),
+        taxRate: parseFloat(document.getElementById("wpTaxRate").value) || 0,
+        laborIns: parseFloat(document.getElementById("wpLaborIns").value) || 0,
+        taxEnabled: document.getElementById("wpTaxEnabled").checked,
+        defaultMode: document.getElementById("wpDefaultMode").value
+      };
+      await persistWorkplace(wp);
+      document.getElementById("wpModal").classList.add("hidden");
+      showToast("Workplace saved!");
+    });
+
+    document.getElementById("workplacesList").addEventListener("click", (e) => {
+      const editBtn = e.target.closest("[data-edit-wp]");
+      if (editBtn) {
+        const wp = workplaces.find(w => w.id === editBtn.getAttribute("data-edit-wp"));
+        if (wp) openWpModal(wp);
+        return;
+      }
+      const delBtn = e.target.closest("[data-del-wp]");
+      if (delBtn) {
+        const id = delBtn.getAttribute("data-del-wp");
+        document.getElementById("confirmTitle").textContent = "Delete Workplace?";
+        document.getElementById("confirmMsg").textContent = "This workplace will be removed from your list.";
+        pendingConfirmFn = () => { removeWorkplace(id); showToast("Workplace removed"); };
+        document.getElementById("confirmModal").classList.remove("hidden");
+      }
+    });
+
+    // Tax Year Controls
+    document.getElementById("taxPrevYearBtn").addEventListener("click", () => {
+      const inp = document.getElementById("taxYearInput");
+      inp.value = Math.max(2026, (parseInt(inp.value, 10) || 2027) - 1);
+      renderTaxTab();
+    });
+    document.getElementById("taxNextYearBtn").addEventListener("click", () => {
+      const inp = document.getElementById("taxYearInput");
+      inp.value = Math.min(3000, (parseInt(inp.value, 10) || 2027) + 1);
+      renderTaxTab();
+    });
+    document.getElementById("taxYearInput").addEventListener("change", renderTaxTab);
+
+    // Install Guide, Standalone Download & Backup/Restore
+    document.getElementById("headerInstallBtn").addEventListener("click", () => document.getElementById("installModal").classList.remove("hidden"));
+    document.getElementById("openInstallGuideBtn").addEventListener("click", () => document.getElementById("installModal").classList.remove("hidden"));
+    document.getElementById("closeInstallBtn").addEventListener("click", () => document.getElementById("installModal").classList.add("hidden"));
+    document.getElementById("downloadStandaloneBtn").addEventListener("click", downloadStandaloneHtml);
+    document.getElementById("backupJsonBtn").addEventListener("click", exportBackupJson);
+    document.getElementById("restoreJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          if (Array.isArray(data.workplaces)) {
+            for (const w of data.workplaces) await persistWorkplace(w);
+          }
+          if (Array.isArray(data.shifts)) {
+            for (const s of data.shifts) await persistShift(s);
+          }
+          showToast("Backup restored!");
+        } catch (err) {
+          showToast("Invalid backup file");
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = "";
+    });
+
+    // Confirm Modal
+    document.getElementById("confirmCancelBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+      pendingConfirmFn = null;
+    });
+    document.getElementById("confirmOkBtn").addEventListener("click", () => {
+      document.getElementById("confirmModal").classList.add("hidden");
+      if (pendingConfirmFn) pendingConfirmFn();
+      pendingConfirmFn = null;
+    });
+
+    // Boot: Load saved localStorage data first, then fallback to standalone seed or defaults
+    const hasLocalData = loadLocal();
+    if (!hasLocalData && window.__STANDALONE_SEED__) {
+      workplaces = window.__STANDALONE_SEED__.workplaces || workplaces;
+      shifts = window.__STANDALONE_SEED__.shifts || shifts;
+    }
+    resetShiftForm();
+    initCloud();
+  </script>
+
+</body></html>
